@@ -48,7 +48,7 @@ const zh: Topic[] = [
     ['使用范围','单页和多文件卡都可以在安卓或电脑本机部署版使用。多文件资源保存在设备或本机部署目录，请保留原包。换机重导原卡包会生成新卡，不能自动接回旧故事的互动进度。互动卡可以请求发送消息、读故事内容或调用已配置的扩展能力。'],
     ['调试','工作模式中可请助手修改互动卡。出现运行错误时查看报错，决定是否发给助手处理。看到「撤销上次前端修改」时可以撤销最近一次改动。'],
     ['自己做卡','电脑本机版在「我的 → 关于与更新」可直接打开「前端卡测试平台」，点「试用示例卡」或拖入文件。用模拟回复检查消息、横屏、键盘遮挡和运行错误，不用提供故事和模型密钥。']],
-  ['local','本机部署','在自己的电脑上用手机版和制卡工具','从「我的 → 关于与更新 → 获取新版更新 → 打开链接」进入下载页。只用模拟对话试卡，无需密钥。',
+  ['local','本机部署','在自己的电脑上用手机版和制卡工具','从「我的 → 关于与更新 → 历史版本与电脑下载 → 打开链接」进入下载页。只用模拟对话试卡，无需密钥。',
     ['下载哪一个','选 Novex-local（手机版完整包）可以同时用手机版和测试平台。只试卡选 Novex-card-lab（独立测试包）。两个包都含前端卡工具，单独接入助手也可只下 novex-card-mcp（制卡工具）。'],
     ['怎么启动','电脑先装 Node.js 24（脚本运行环境）。完整解压手机版或测试包，在解压目录用终端运行 node start.mjs（启动服务），在浏览器打开终端显示的地址。默认手机版端口是 5174，测试平台是 5175。关掉终端会停止服务。'],
     ['让助手做卡','把工具目录里的 src/server.mjs（服务入口）完整路径填进助手的 MCP（模型上下文协议）配置，用 node（运行命令）启动。目录内的 README.md（使用说明）有配置示例。请助手先创建和检查卡片，再打包、预览。'],
@@ -60,7 +60,7 @@ const zh: Topic[] = [
     ['压缩','消息够多后选择保留最近多少条，点「立即压缩」。较早内容会整理成摘要，细节可能丢失。原分支仍保留。分割线用来界定后续发送的历史范围。'],
     ['缓存','连续请求开头相同时，部分服务可以复用已读的内容。改系统设定、卡片、早期消息或换模型都可能影响命中。缓存不能代替存档。'],
     ['查用量','「我的 → 用量与缓存」看输入、输出、轮数和分服务统计。「重置用量统计」只清本地计数，服务商账单不变。']],
-  ['appearance','外观与后台','调整阅读体验和通知','「我的 → 外观与阅读」切换极净现代或暖纸书卷，选明暗、强调色、字体、字号、行距和字距。跟随系统会随设备切换。不会改动画好的卡面。',
+  ['appearance','外观与后台','调整阅读体验和通知','「我的 → 外观与阅读」切换极净现代或暖纸书卷，选明暗、强调色、字体、字号、行距和字距。跟随系统会随设备切换。不会改动画好的卡面。想恢复明亮薄荷色，选「极净现代」。用过自选色时，再点「强调色」旁的「跟随风格」。',
     ['本局外观','「会话设置 → 扮演与卡」可选头像气泡或纯净阅读。设置本局背景后，调文字深浅、雾气蒙版和模糊度。清除即可恢复。'],
     ['回复提醒','「我的 → 后台与通知」开启后台不打断、申请通知权限，再发测试通知。系统休眠、关闭页面或省电策略都可能中断生成。'],
     ['主动联系','在「会话设置 → 模型与注入」中设节奏、触发念头并「试发一条」。试发会使用模型。当前版本能保存节奏和全局免打扰时段，尚未自动定时唤醒。请勿当作定时提醒。']],
@@ -68,7 +68,8 @@ const zh: Topic[] = [
     ['导入旧对话','选对话文件或支持的压缩包，搜索、勾选并确认导入。支持深度求索导出包等格式。导入后重开检查分支和内容，确认存好前请保留原件。'],
     ['分享一局','故事右上角「⋯」可导出 Markdown（便于阅读的文本）或 JSON（结构化数据）。卡册数据可按勾选导出。单独导出不能取代完整备份。'],
     ['备份和恢复','「导出完整备份」保存故事、卡册、模型配置和互动存档。请检查导出文件确实已生成，文件可能含明文密钥，只留给自己。跨会话记忆、扩展服务本机设置和多文件卡包另存。恢复会关闭跨会话记忆并替换当前库，先备份再选可信文件。旧备份不含外观时保留现有外观。'],
-    ['版本','「我的 → 关于与更新」查看版本、检查更新或打开发布页。电脑本机版下载新版后沿用同一地址与浏览器，保留数据目录。']],
+    ['安卓更新','在「我的 → 关于与更新」点「检查更新 → 软件内更新」。首次安装若系统询问，允许诺文安装应用，返回后确认更新。也可在「最新版安卓安装包」点「直接下载」或复制链接到系统浏览器。覆盖安装前建议备份，切勿先卸载。'],
+    ['电脑更新','在「历史版本与电脑下载」下载新版后沿用同一地址与浏览器，保留数据目录。']],
 ]
 const en: Topic[] = [
   ['start','Connect','Get a first reply','You can make cards and read offline. To chat, choose a provider you trust with your messages.',
@@ -120,14 +121,15 @@ const en: Topic[] = [
   ['context','Context','Make room for long stories','Open the context ring to inspect system, cards, history and current usage. Token counts are estimates.',
     ['Compact','Choose how many recent messages to keep and compact when available. A summary may lose details. The original branch stays. A divider limits earlier history.'],
     ['Cache','Reusable opening text can reduce cost. Changing settings, history or models can break reuse. Resetting local stats in Me → Usage & Cache does not change billing.']],
-  ['appearance','Display','Read comfortably','In Me select modern or paper styling, light, dark or system appearance, accent, font, size and spacing. Artwork is unchanged.',
+  ['appearance','Display','Read comfortably','In Me select modern or paper styling, light, dark or system appearance, accent, font, size and spacing. Artwork is unchanged. For the original bright mint, select Pure Modern and reset any custom accent with Use style color.',
     ['Story','In Role & Cards choose bubbles or clean reading and adjust wallpaper, text tone, mask and blur.'],
     ['Background','Request notification permission and test completion alerts. Sleep or closing the app may interrupt generation. Model & Inject lets you test proactive contact manually. Schedules and quiet hours are stored but automatic wake-ups are not running.']],
   ['backup','Backups','Move or share your data','Me → Import & Export. Back up before clearing site data or uninstalling. A new browser, address or port opens separate storage.',
     ['Import','Select a supported file such as a DeepSeek export, filter, select and confirm conversations. Check imported branches and keep originals.'],
     ['Share','Export the current conversation as Markdown or JSON from ⋯ or select individual cards. Neither replaces a full backup.'],
     ['Restore','Complete backups include cards, stories, progress and provider settings, potentially plaintext keys. Keep them private. Save original bundles separately. Device-only cross-chat notes and media settings are excluded. Restoring switches off cross-chat memory and replaces the library. Older backups without appearance keep current styling.'],
-    ['Versions','Open About to check releases. Keep the browser, address and local data folder when updating the desktop-hosted version.']],
+    ['Android updates','Open About → Check Updates → Update In-App. If prompted, allow installation from this app and return to confirm. You can also use Download APK or copy its link into your browser. Back up first and install over your existing app.'],
+    ['Computer updates','Use Releases and desktop downloads. Keep the browser, address and local data folder when updating.']],
 ]
 
 // Index the actual settings labels as well as common words a reader might use.
@@ -150,9 +152,9 @@ function buildIndex(locale: Locale, topics: Topic[]) {
     local: [c.aboutLabLabel, c.aboutReleasesLabel, 'MCP', '模型上下文协议', '制卡工具', '测试平台', '安装手机版', '电脑部署', '本地部署', 'self hosting', 'card lab'],
     services: ['绘图', '画图', '生图', '生成图片', '朗读', '语音合成', 'TTS', 'text to speech'],
     context: [c.meRowUsageTitle, c.ctxKeepRecentLabel, c.ctxCachedLabel, c.dividerLabel, '上下文', '压缩上下文', 'token', 'tokens'],
-    appearance: [c.meRowAppearanceTitle, c.meRowBackgroundTitle, c.sessionBgLabel, c.backgroundKeepAlive, c.backgroundNotify, c.notificationPermissionLabel,
+    appearance: [c.meRowAppearanceTitle, c.accentResetDefault, '薄荷色', '恢复薄荷色', '默认薄荷', '恢复默认色', 'mint', c.meRowBackgroundTitle, c.sessionBgLabel, c.backgroundKeepAlive, c.backgroundNotify, c.notificationPermissionLabel,
       c.accentColorLabel, c.themeModeLabel, c.surfaceLabel, '深色模式', '黑夜模式', '主动联系', '免打扰'],
-    backup: [c.meRowBackupTitle, c.meRowAboutTitle, c.aboutCheckUpdateBtn, c.previewExportMd, c.previewExportJson, c.importLegacyChatsBtn,
+    backup: [c.meRowBackupTitle, c.meRowAboutTitle, c.aboutCheckUpdateBtn, c.aboutApkLabel, c.aboutInAppUpdateBtn, c.aboutApkBtn, 'APK', '下载链接', '下载最新版', '最新版本', '更新软件', '手机更新', '升级', c.previewExportMd, c.previewExportJson, c.importLegacyChatsBtn,
       c.exportFullBackupBtn, c.importFullBackupBtn, c.exportSelectedCardsBtn, '迁移', '换手机', '换电脑', '恢复备份'],
   }
   return topics.map(([id, shortTitle, title, summary, ...rows]) => {

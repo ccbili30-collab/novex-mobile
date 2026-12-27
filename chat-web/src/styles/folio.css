@@ -97,5 +97,5 @@ html[data-ime-open="true"] .nv-cabin-wrap .nv-mock-canvas-slot[data-opening=true
 .nv-work-title .nv-print-wrap { width: 28px; height: 33px; flex: none; }
 .nv-work-title .nv-print { border-radius: 2px; box-shadow: var(--nv-slip-shadow); }
 .nv-work-title .nv-mock-title { font: 600 16px/1.5 var(--nv-font-title); }
-.nv-mock-canvas-slot .nv-missing-work { margin: auto; min-height: 48px; color: var(--nv-press); white-space: normal; }
+.nv-mock-canvas-slot .nv-missing-work { margin: auto; min-height: 48px; color: var(--nv-accent-text); white-space: normal; }
 @media (max-width: 339px) { .nv-work-title .nv-print-wrap { display: none; } }

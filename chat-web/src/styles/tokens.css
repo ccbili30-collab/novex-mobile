@@ -166,9 +166,12 @@ html[data-size="lg"] { --nv-reading-size: 17px; }
 /* 形状和层次同样属于全局风格。只在这里定义主操作、页签、底栏和编辑纸面的样式。 */
 :where(:root, .nv-style-swatch, [data-reader-contrast]) {
   --nv-font-title: var(--nv-font-sans);
-  --nv-press: color-mix(in srgb, var(--nv-accent-deep) 58%, var(--nv-primary-text));
+  /* 默认薄荷的色相与亮度由日夜色板决定。按钮文字单独用深色，不能混入底色。 */
+  --nv-press: var(--nv-accent-deep);
+  --nv-accent-text: var(--nv-primary-text);
+  --nv-switch-on: var(--nv-accent);
   --nv-action-fill: var(--nv-press);
-  --nv-action-fg: var(--nv-inverse-text);
+  --nv-action-fg: var(--nv-mist-dark);
   --nv-action-radius: 999px;
   --nv-action-wide-radius: 14px;
   --nv-toolbar: var(--nv-surface);
@@ -257,6 +260,9 @@ html[data-size="lg"] { --nv-reading-size: 17px; }
 }
 :where(:root[data-style="warm-paper"], .nv-style-swatch[data-style="warm-paper"], :root[data-accent="custom"],
        :root:is([data-style="warm-paper"],[data-accent="custom"]) [data-reader-contrast]) {
+  --nv-accent-text: var(--nv-press);
+  --nv-switch-on: var(--nv-press);
+  --nv-action-fg: var(--nv-inverse-text);
   --nv-accent-soft: color-mix(in srgb, var(--nv-accent) 11%, var(--nv-surface));
   --nv-accent-line: color-mix(in srgb, var(--nv-accent) 38%, transparent);
   --nv-match-bg: color-mix(in srgb, var(--nv-accent) 20%, transparent);

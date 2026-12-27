@@ -1,16 +1,23 @@
-"""Build the three public downloads from a clean, tested source checkout."""
+"""Package the official Android and desktop downloads from a clean, tested checkout."""
+import argparse
+import os
+import re
+import shutil
 from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
 web = root / "chat-web"
 dist = web / "dist"
-output = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "dist"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("output", nargs="?", type=Path, default=root / "dist")
+parser.add_argument("--web-only", action="store_true", help="Local testing only, unsuitable for a public release")
+args = parser.parse_args()
+output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 
 
@@ -56,6 +63,39 @@ def built_files(*pages):
 
 
 artifacts = []
+
+
+def android_package():
+    # The public certificate fingerprint is shared by existing Android installations.
+    # A new key would require uninstalling the old app and losing its private storage.
+    certificate = "6d49df00bf26cd87f48c3ea574982c46e9df3d349992244dad2ca1cdae39b349"
+    apk = root / "Novex.apk"
+    if not apk.is_file() or apk.is_symlink():
+        raise SystemExit("Missing signed Novex.apk. Run bash android-host/build-apk.sh --release")
+    tools = Path(os.environ["ANDROID_HOME"]) / "build-tools/35.0.0"
+    verified = run(tools / "apksigner", "verify", "--print-certs", apk).decode()
+    if re.findall(r"Signer #\d+ certificate SHA-256 digest: ([0-9a-f]+)", verified) != [certificate]:
+        raise SystemExit("Signing certificate does not match the original Novex app")
+    badging = run(tools / "aapt2", "dump", "badging", apk).decode()
+    settings = (root / "android-host/app/build.gradle.kts").read_text()
+    code = re.search(r"versionCode\s*=\s*(\d+)", settings).group(1)
+    identity = f"package: name='com.noven.novex' versionCode='{code}' versionName='{v}'"
+    if identity not in badging or "application-debuggable" in badging:
+        raise SystemExit("Wrong Android package, version or build type")
+    with ZipFile(apk) as package:
+        for name in built_files("index.html"):
+            asset = "assets/web/" + name[len("chat-web/dist/"):]
+            if package.read(asset) != (root / name).read_bytes():
+                raise SystemExit(f"Android content differs from the tested build: {asset}")
+    target = output / apk.name
+    shutil.copyfile(apk, target)
+    artifacts.append(target)
+
+
+if not args.web_only:
+    android_package()
+elif (output / "Novex.apk").exists():
+    raise SystemExit("Use a clean output directory for web-only tests")
 
 
 def archive(name, files, prefix=""):

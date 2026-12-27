@@ -9,7 +9,6 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -25,19 +24,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.json.JSONObject
-import java.io.File
-import java.io.FileOutputStream
-import java.util.concurrent.TimeUnit
 
 private const val ENTRY = "https://appassets.androidplatform.net/assets/web/index.html"
 
@@ -57,12 +50,7 @@ class MainActivity : ComponentActivity() {
     private var lastRenderCrashMs = 0L
     private var safeModeNextAttach = false
     private var insets: WindowInsetsCompat? = null
-    private val updateHttp = OkHttpClient.Builder()
-        .followRedirects(true)
-        .followSslRedirects(true)
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .build()
+    private val updater = AppUpdater(this)
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         pushNotificationPermission()
     }
@@ -167,27 +155,8 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { if (page === view && !isFinishing) action() }
         }, "NovexHost")
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(
-                view,
-                "NovexVaultBridge",
-                setOf("https://appassets.androidplatform.net"),
-            ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
-                if (!isMainFrame || sourceOrigin.toString() != "https://appassets.androidplatform.net") {
-                    return@addWebMessageListener
-                }
-                val raw = message.data ?: return@addWebMessageListener
-                vault.executeAsync(raw) { respJson ->
-                    runOnUiThread {
-                        if (page === view && !isFinishing) {
-                            try {
-                                replyProxy.postMessage(respJson)
-                            } catch (_: Throwable) {
-                                // ignore if frame detached or payload rejected
-                            }
-                        }
-                    }
-                }
-            }
+            addTrustedChannel(view, "NovexVaultBridge", vault::executeAsync)
+            addTrustedChannel(view, "NovexUpdateBridge", updater::request)
         }
         view.webViewClient = PageClient()
         view.webChromeClient = object : WebChromeClient() {
@@ -289,90 +258,25 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        @JavascriptInterface fun downloadAndInstallApk(url: String) {
-            val parsed = Uri.parse(url)
-            if (parsed.scheme !in setOf("https", "http")) {
-                emitUpdateProgress("error", 0, "Invalid URL")
-                return
+    }
+
+    // 卡片的子框架不能读写本机资料，也不能发起安装。两个通道只接收应用主页的消息。
+    private fun addTrustedChannel(
+        view: WebView,
+        name: String,
+        dispatch: (String, (String) -> Unit) -> Unit,
+    ) {
+        val origin = "https://appassets.androidplatform.net"
+        WebViewCompat.addWebMessageListener(view, name, setOf(origin)) { _, message, source, mainFrame, reply ->
+            if (!mainFrame || source.toString() != origin || page !== view || isFinishing) {
+                return@addWebMessageListener
             }
-            Thread {
-                try {
-                    emitUpdateProgress("downloading", 0, "")
-                    val req = Request.Builder()
-                        .url(url)
-                        .header("User-Agent", "Novex-Android-Updater")
-                        .build()
-                    updateHttp.newCall(req).execute().use { resp ->
-                        if (!resp.isSuccessful) {
-                            emitUpdateProgress("error", 0, "HTTP ${resp.code}")
-                            return@use
-                        }
-                        val body = resp.body ?: run {
-                            emitUpdateProgress("error", 0, "Empty body")
-                            return@use
-                        }
-                        val total = body.contentLength()
-                        val dir = File(cacheDir, "updates").apply { mkdirs() }
-                        val apkFile = File(dir, "novex-update.apk")
-                        var readTotal = 0L
-                        var lastPct = -1
-                        body.byteStream().use { input ->
-                            FileOutputStream(apkFile).use { output ->
-                                val buf = ByteArray(16 * 1024)
-                                while (true) {
-                                    val n = input.read(buf)
-                                    if (n <= 0) break
-                                    output.write(buf, 0, n)
-                                    readTotal += n
-                                    if (total > 0) {
-                                        val pct = ((readTotal * 100L) / total).toInt().coerceIn(0, 99)
-                                        if (pct != lastPct) {
-                                            lastPct = pct
-                                            emitUpdateProgress("downloading", pct, "")
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        emitUpdateProgress("installing", 100, "")
-                        runOnUiThread { installDownloadedApk(apkFile) }
-                    }
-                } catch (err: Exception) {
-                    emitUpdateProgress("error", 0, err.message ?: "Download failed")
+            val raw = message.data ?: return@addWebMessageListener
+            dispatch(raw) { response ->
+                runOnUiThread {
+                    if (page === view && !isFinishing) runCatching { reply.postMessage(response) }
                 }
-            }.start()
-        }
-    }
-
-    private fun emitUpdateProgress(status: String, progress: Int, detail: String) {
-        val js = "window.__novexNativeUpdateProgress?.(${JSONObject.quote(status)}, $progress, ${JSONObject.quote(detail)});"
-        runOnUiThread { page?.evaluateJavascript(js, null) }
-    }
-
-    private fun installDownloadedApk(apkFile: File) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            try {
-                startActivity(
-                    Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:$packageName")
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                emitUpdateProgress("permission_needed", 100, "")
-                return
-            } catch (_: Exception) {
-                // fall through and try direct install
             }
-        }
-        try {
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            startActivity(intent)
-        } catch (err: Exception) {
-            emitUpdateProgress("error", 0, err.message ?: "Install failed")
         }
     }
 
@@ -519,6 +423,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        updater.close()
         releasePage()
         super.onDestroy()
     }

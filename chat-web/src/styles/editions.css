@@ -14,12 +14,12 @@
 .nv-edition strong, .nv-edition small { display: block; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .nv-edition strong { font: 600 16px/1.5 var(--nv-font-title); }
 .nv-edition small { font-size: 12px; line-height: 1.6; color: var(--nv-secondary-text); font-weight: 400; }
-.nv-story-shelf .nv-edition-sync { color: var(--nv-press); padding: 0 5px; min-height: 44px; flex: none; }
+.nv-story-shelf .nv-edition-sync { color: var(--nv-accent-text); padding: 0 5px; min-height: 44px; flex: none; }
 .nv-edition-pair { display: flex; gap: 20px; padding: 10px 0 18px; }
 .nv-edition-pair .nv-edition { display: block; text-align: center; }
 .nv-edition-pair .nv-print-wrap { width: 100%; height: clamp(86px, 23dvh, 190px); margin-bottom: 12px; }
 .nv-edition-pair strong { white-space: normal; overflow-wrap: anywhere; }
-.nv-compare > strong { display: block; color: var(--nv-press); font-size: 14px; }
+.nv-compare > strong { display: block; color: var(--nv-accent-text); font-size: 14px; }
 .nv-layer .nv-compare .nv-action-row { white-space: normal; line-height: 1.5; justify-content: center; text-align: center; }
 .nv-layer .nv-compare .nv-action-wide { margin-block: 0 10px; }
 @media(max-width: 355px) {

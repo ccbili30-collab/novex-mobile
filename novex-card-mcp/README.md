@@ -1,9 +1,9 @@
 # 诺文前端卡开发工具
 
-把它接到支持 MCP（模型上下文协议）的助手，或者用命令直接做卡。四个工具负责创建、检查、打包和本机预览。服务本身只用 Node.js（脚本运行环境）内置能力，不用安装其他依赖。工具版本 0.3.51，兼容 0.3.39 前端卡协议。
+把它接到支持 MCP（模型上下文协议）的助手，或者用命令直接做卡。四个工具负责创建、检查、打包和本机预览。服务本身只用 Node.js（脚本运行环境）内置能力，不用安装其他依赖。工具版本 0.3.52，兼容 0.3.39 前端卡协议。
 
-- [单独下载工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/novex-card-mcp-0.3.51.zip)
-- [下载测试平台](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-card-lab-0.3.51.zip)或[下载手机版和测试平台合集](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-local-0.3.51.zip)
+- [单独下载工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/novex-card-mcp-0.3.52.zip)
+- [下载测试平台](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/Novex-card-lab-0.3.52.zip)或[下载手机版和测试平台合集](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/Novex-local-0.3.52.zip)
 
 ## 三分钟做一张卡
 

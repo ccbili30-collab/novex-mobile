@@ -162,7 +162,7 @@
 .nv-edition-caption > .nv-icon-btn { width: 43px; height: 43px; flex: none; color: inherit; }
 .nv-art-signature svg { flex: none; color: var(--nv-secondary-text); }
 .nv-art-signature small {
-  padding: 4px 5px; border-radius: 3px; color: var(--nv-press); border: 1px solid currentColor;
+  padding: 4px 5px; border-radius: 3px; color: var(--nv-accent-text); border: 1px solid currentColor;
   font: 600 12px/1 var(--nv-font-title); white-space: nowrap;
 }
 .nv-jacket-bar { justify-content: center; }

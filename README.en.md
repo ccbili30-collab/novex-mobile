@@ -1,6 +1,6 @@
 # Novex Mobile
 
-[中文说明](README.md) · [Download 0.3.51](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.51)
+[中文说明](README.md) · [Download 0.3.52](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.52)
 
 Create characters, build a world, design illustrated pages and play through a story. The mobile app runs on Android or in a browser on your own computer. The separate card lab supports mock conversations without a model account.
 
@@ -8,12 +8,15 @@ Create characters, build a world, design illustrated pages and play through a st
 
 | Download | Contents |
 | --- | --- |
-| [Local edition](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-local-0.3.51.zip) | Prebuilt mobile web app, card lab, MCP tools, tests and source |
-| [Standalone lab](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-card-lab-0.3.51.zip) | Prebuilt browser lab with tools and templates |
-| [Card MCP](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/novex-card-mcp-0.3.51.zip) | Standalone Model Context Protocol server, templates, documentation and tests |
-| [Harbour sample](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/harbour.novex.zip) | A card to import as-is. Keep this one zipped. |
+| [Latest Android APK](https://github.com/ccbili30-collab/novex-mobile/releases/latest/download/Novex.apk) | Android 8 or later. Install directly on your phone without a computer. |
+| [Local edition](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/Novex-local-0.3.52.zip) | Prebuilt mobile web app, card lab, MCP tools, tests and source |
+| [Standalone lab](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/Novex-card-lab-0.3.52.zip) | Prebuilt browser lab with tools and templates |
+| [Card MCP](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/novex-card-mcp-0.3.52.zip) | Standalone Model Context Protocol server, templates, documentation and tests |
+| [Harbour sample](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/harbour.novex.zip) | A card to import as-is. Keep this one zipped. |
 
-Install [Node.js 24](https://nodejs.org/), extract the local edition or lab, and run `node start.mjs` inside the extracted folder. On Windows or macOS you can also open `Start.cmd` or `Start.command`. The prebuilt editions require no dependency install.
+On Android open **Me → About → Check Updates → Update In-App** and confirm the system prompt. If asked, allow installs from Novex and return. Older builds may require tapping Update again. If discovery fails, [download 0.3.52 directly](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.52/Novex.apk) in your phone browser. Back up first and install over the original app. Do not uninstall it.
+
+For computers install [Node.js 24](https://nodejs.org/), extract the local edition or lab, and run `node start.mjs` inside the extracted folder. On Windows or macOS you can also open `Start.cmd` or `Start.command`. The prebuilt editions require no dependency install.
 
 Open [the app](http://127.0.0.1:5174) or [the lab](http://127.0.0.1:5175) in a current Chrome or Edge browser. The lab download serves only the second address. Use `node start.mjs --lab-only` to do the same with the full edition. Keep the terminal open and stop with `Ctrl+C`.
 
@@ -58,5 +61,7 @@ node tests/browser.mjs
 The last two commands are optional and require Chrome. The integration test uses a temporary browser profile and a local mock provider.
 
 To build a debug APK, use Bash, JDK 17, Gradle 8.10.2, Android SDK platform 35 and build tools 35.0.0, Python 3, rsync and unzip. Set `JAVA_HOME` and `ANDROID_HOME`. Put Gradle on the path or point `GRADLE` at its executable. Run `bash android-host/build-apk.sh`. The resulting `Novex-debug.apk` uses a local debug key. Distribution requires your own release signing setup.
+
+For a signed non-debug build, provide `NOVEX_KEYSTORE`, `NOVEX_KEY_ALIAS`, `NOVEX_STORE_PASS` and `NOVEX_KEY_PASS` locally and run `bash android-host/build-apk.sh --release`. Never commit signing secrets. In a clean verified checkout, `python3 scripts/package-release.py` requires the official signing certificate and checks the version and embedded web assets. Keep `Novex.apk` as the public asset name. Mirror the same file on the legacy release site and update its `mobile.json` after verifying the download. Use `--web-only` only for local packaging tests.
 
 [Apache License 2.0](LICENSE) · [Notice](NOTICE) · [Web dependencies](android-host/app/src/main/assets/licenses/web.txt) · [Android dependencies](docs/android-libraries.txt)

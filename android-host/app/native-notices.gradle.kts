@@ -60,5 +60,7 @@ for (variant in listOf("debug", "release")) {
             }
         }
     }
-    tasks.matching { it.name == "merge${title}Assets" }.configureEach { dependsOn(audit) }
+    // Both the release lint model and the packaged assets read the generated notices.
+    // Declare the shared prerequisite before any variant consumer can read that directory.
+    tasks.matching { it.name == "pre${title}Build" }.configureEach { dependsOn(audit) }
 }

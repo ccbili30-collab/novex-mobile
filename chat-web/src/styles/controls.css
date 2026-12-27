@@ -124,7 +124,7 @@ button:focus-visible { outline: 2px solid var(--nv-press); outline-offset: -2px;
   box-shadow: var(--nv-shadow-bubble);
   transition: transform var(--nv-dur-ui) var(--nv-ease-out);
 }
-.nv-switch-row--on .nv-switch-track { background: var(--nv-press); }
+.nv-switch-row--on .nv-switch-track { background: var(--nv-switch-on); }
 .nv-switch-row--on .nv-switch-thumb { transform: translateX(18px); }
 .nv-switch-row:disabled { opacity: 0.5; cursor: default; }
 .nv-switch-track { transition: background 260ms var(--nv-ease-breath); }

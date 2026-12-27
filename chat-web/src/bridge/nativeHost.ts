@@ -20,7 +20,6 @@ export interface NovexAndroidBridge {
   setSystemTheme?(dark: boolean): void
   notifyFirstFrameReady?(): void
   openExternalUrl?(url: string): void
-  downloadAndInstallApk?(url: string): void
 }
 
 type NativeStreamEventType = 'headers' | 'chunk' | 'done' | 'error'
@@ -47,7 +46,10 @@ declare global {
     ) => void
     __novexNativeNotificationPermission?: (status: string) => void
     __novexHandleBack?: () => boolean
-    __novexNativeUpdateProgress?: (status: string, progress: number, detail: string) => void
+    NovexUpdateBridge?: {
+      postMessage(message: string): void
+      onmessage: ((ev: { data: string }) => void) | null
+    }
   }
 }
 
@@ -443,20 +445,35 @@ export function nativeOpenExternalUrl(url: string): boolean {
   return false
 }
 
+export type InstallStatus = 'downloading' | 'permission_needed' | 'installing' | 'retry' | 'error'
+
 export function nativeSupportsInAppUpdate(): boolean {
-  return isAndroidNativeHost() && typeof window.NovexHost?.downloadAndInstallApk === 'function'
+  return isAndroidNativeHost() && typeof window.NovexUpdateBridge?.postMessage === 'function'
 }
 
+// Only the trusted main page can request installation. Child cards never use this channel.
 export function nativeDownloadAndInstallApk(
   url: string,
-  onProgress: (status: string, progress: number, detail: string) => void,
+  onProgress: (status: InstallStatus, progress: number) => void,
 ): boolean {
-  if (!nativeSupportsInAppUpdate() || !window.NovexHost?.downloadAndInstallApk) return false
-  window.__novexNativeUpdateProgress = onProgress
+  const bridge = typeof window !== 'undefined' && window.NovexUpdateBridge
+  if (!bridge || !nativeSupportsInAppUpdate()) return false
+  bridge.onmessage = event => {
+    try {
+      const { status, progress } = JSON.parse(event.data)
+      if (!['downloading', 'permission_needed', 'installing', 'retry', 'error'].includes(status)) return
+      onProgress(status, Number(progress) || 0)
+      if (status !== 'downloading' && status !== 'installing') bridge.onmessage = null
+    } catch {
+      bridge.onmessage = null
+      onProgress('error', 0)
+    }
+  }
   try {
-    window.NovexHost.downloadAndInstallApk(url)
+    bridge.postMessage(url)
     return true
   } catch {
+    bridge.onmessage = null
     return false
   }
 }

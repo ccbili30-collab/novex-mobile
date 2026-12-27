@@ -8,10 +8,7 @@ import type {
   ThinkingControlDialect,
 } from '../bridge/protocol'
 import {
-  nativeDownloadAndInstallApk,
   nativeOpenExternalUrl,
-  nativeSupportsInAppUpdate,
-  novexFetch,
   registerNativeBackHandler,
 } from '../bridge/nativeHost'
 import { ConversationImportPicker } from '../components/ConversationImportPicker'
@@ -33,6 +30,7 @@ import {
 } from '../components/Icons'
 import type { Locale, LocaleCopy } from '../i18n/locales'
 import type { ShellStoreState } from '../state/chatStore'
+import { AboutPage } from './AboutPage'
 import { AppearancePage } from './AppearancePage'
 import {
   NvButton,
@@ -1431,20 +1429,6 @@ function BackgroundPage({ sim, copy, controller, locale }: PageProps & { locale:
   )
 }
 
-const NOVEX_REPO_URL = 'https://github.com/ccbili30-collab/novex-mobile'
-const NOVEX_RELEASES_URL = 'https://github.com/ccbili30-collab/novex-mobile/releases'
-const NOVEX_RELEASES_API = 'https://api.github.com/repos/ccbili30-collab/novex-mobile/releases/latest'
-
-function compareSemver(a: string, b: string): number {
-  const pa = a.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0)
-  const pb = b.replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0)
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const diff = (pa[i] ?? 0) - (pb[i] ?? 0)
-    if (diff !== 0) return diff
-  }
-  return 0
-}
-
 function inferSmartDefaults(modelId: string, protocol: ApiProtocol, baseUrl: string): Required<Pick<ModelDetailConfig, 'contextWindow' | 'maxOutputTokens' | 'inputModalities' | 'supportsStructuredOutput' | 'supportsNativeWebSearch' | 'supportsMidConversationSystem' | 'reasoningLevels'>> {
   const m = modelId.toLowerCase()
   const caps = resolveModelCapabilities(protocol, modelId, false, baseUrl)
@@ -1855,193 +1839,5 @@ function ModelConfigPage({
         </NvSection>
       </div>
     </div>
-  )
-}
-
-function AboutPage({ copy }: { copy: LocaleCopy }) {
-  const labUrl = typeof document !== 'undefined' && document.querySelector<HTMLMetaElement>('meta[name=novex-lab]')?.content
-  const [copiedKey, setCopiedKey] = useState<'repo' | 'releases' | null>(null)
-  const [checking, setChecking] = useState(false)
-  const [inAppUpdate, setInAppUpdate] = useState<{
-    status: 'idle' | 'downloading' | 'installing' | 'permission_needed' | 'error'
-    progress: number
-    detail?: string
-  }>({ status: 'idle', progress: 0 })
-  const [updateState, setUpdateState] = useState<{
-    status: 'idle' | 'latest' | 'available' | 'error'
-    tag?: string
-    downloadUrl?: string
-    errorDetail?: string
-  }>({ status: 'idle' })
-
-  const copyText = async (key: 'repo' | 'releases', text: string) => {
-    try {
-      await navigator.clipboard?.writeText(text)
-      setCopiedKey(key)
-      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1600)
-    } catch {
-      setCopiedKey(null)
-    }
-  }
-
-  const checkUpdates = async () => {
-    setChecking(true)
-    const errors: string[] = []
-    const fetchWithTimeout = async (url: string, headers?: Record<string, string>) => {
-      const ctrl = new AbortController()
-      const timer = window.setTimeout(() => ctrl.abort(), 8000)
-      try {
-        return await novexFetch(url, { method: 'GET', headers, signal: ctrl.signal })
-      } finally {
-        window.clearTimeout(timer)
-      }
-    }
-
-    const applyRemote = (remoteTag: string, downloadUrl: string) => {
-      const cleanRemote = remoteTag.replace(/^v/i, '').trim()
-      if (!cleanRemote || compareSemver(cleanRemote, version) <= 0) {
-        setUpdateState({ status: 'latest', tag: remoteTag || `v${version}` })
-      } else {
-        setUpdateState({
-          status: 'available',
-          tag: remoteTag.startsWith('v') ? remoteTag : `v${cleanRemote}`,
-          downloadUrl: downloadUrl || NOVEX_RELEASES_URL,
-        })
-      }
-    }
-
-    try {
-      type Candidate = { tag: string; downloadUrl: string }
-      const parseReleasesApi = async (): Promise<Candidate | null> => {
-        const res = await fetchWithTimeout(NOVEX_RELEASES_API, {
-          Accept: 'application/vnd.github+json',
-          'User-Agent': `Novex/${version}`,
-        })
-        if (!res.ok) {
-          errors.push(`API HTTP ${res.status}`)
-          return null
-        }
-        const data = (await res.json()) as {
-          tag_name?: string
-          html_url?: string
-          assets?: Array<{ name?: string; browser_download_url?: string }>
-        }
-        const remoteTag = (data.tag_name ?? '').trim()
-        if (!remoteTag) return null
-        const apkAsset = (data.assets ?? []).find(a => a.name?.endsWith('.apk'))
-        return {
-          tag: remoteTag,
-          downloadUrl: apkAsset?.browser_download_url || data.html_url || NOVEX_RELEASES_URL,
-        }
-      }
-
-      const best = await parseReleasesApi().catch(() => null)
-      if (best) {
-        applyRemote(best.tag, best.downloadUrl)
-        return
-      }
-
-      setUpdateState({
-        status: 'error',
-        errorDetail: errors[0]?.slice(0, 64),
-      })
-    } finally {
-      setChecking(false)
-    }
-  }
-
-  const updateLabel =
-    updateState.status === 'latest'
-      ? copy.aboutUpToDate
-      : updateState.status === 'available'
-        ? copy.aboutNewVersionFound.replace('{tag}', updateState.tag ?? '')
-        : updateState.status === 'error'
-          ? undefined
-          : `v${version}`
-
-  return (
-    <NvSection>
-      <NvSettingField label={copy.versionLabel} valueLabel={updateLabel}>
-        {updateState.status === 'error' && (
-          <span className="nv-inline-error">
-            {copy.aboutCheckFailed}
-            {updateState.errorDetail ? ` (${updateState.errorDetail})` : ''}
-          </span>
-        )}
-        <div className="nv-console-row">
-          <NvButton
-            variant="primary"
-            disabled={checking}
-            onClick={() => {
-              void checkUpdates()
-            }}
-          >
-            {checking ? copy.aboutCheckingUpdate : copy.aboutCheckUpdateBtn}
-          </NvButton>
-          {updateState.status === 'available' && updateState.downloadUrl && (
-            nativeSupportsInAppUpdate() && updateState.downloadUrl.endsWith('.apk') ? (
-              <NvButton
-                variant="secondary"
-                disabled={inAppUpdate.status === 'downloading'}
-                onClick={() => {
-                  nativeDownloadAndInstallApk(updateState.downloadUrl!, (status, progress, detail) => {
-                    if (status === 'downloading') {
-                      setInAppUpdate({ status: 'downloading', progress })
-                    } else if (status === 'installing') {
-                      setInAppUpdate({ status: 'installing', progress: 100 })
-                    } else if (status === 'permission_needed') {
-                      setInAppUpdate({ status: 'permission_needed', progress: 100 })
-                    } else {
-                      setInAppUpdate({ status: 'error', progress: 0, detail })
-                    }
-                  })
-                }}
-              >
-                {inAppUpdate.status === 'downloading'
-                  ? copy.aboutDownloadingPct.replace('{pct}', String(inAppUpdate.progress))
-                  : inAppUpdate.status === 'installing'
-                    ? copy.aboutInstallingLabel
-                    : copy.aboutInAppUpdateBtn}
-              </NvButton>
-            ) : (
-              <NvButton variant="secondary" onClick={() => nativeOpenExternalUrl(updateState.downloadUrl!)}>
-                {copy.aboutDownloadApkBtn}
-              </NvButton>
-            )
-          )}
-        </div>
-        {inAppUpdate.status === 'permission_needed' && (
-          <span className="nv-inline-error">{copy.aboutInstallPermHint}</span>
-        )}
-        {inAppUpdate.status === 'error' && (
-          <span className="nv-inline-error">{inAppUpdate.detail || copy.aboutCheckFailed}</span>
-        )}
-      </NvSettingField>
-      {labUrl && <NvSettingField label={copy.aboutLabLabel} valueLabel={labUrl}>
-        <NvButton variant="secondary" onClick={() => nativeOpenExternalUrl(labUrl)}>
-          {copy.aboutOpenLinkBtn}
-        </NvButton>
-      </NvSettingField>}
-      <NvSettingField label={copy.aboutReleasesLabel} valueLabel="github.com/ccbili30-collab/novex-mobile/releases">
-        <div className="nv-console-row">
-          <NvButton variant="secondary" onClick={() => nativeOpenExternalUrl(NOVEX_RELEASES_URL)}>
-            {copy.aboutOpenLinkBtn}
-          </NvButton>
-          <NvButton variant="secondary" onClick={() => void copyText('releases', NOVEX_RELEASES_URL)}>
-            {copiedKey === 'releases' ? copy.aboutCopiedLinkBtn : copy.aboutCopyLinkBtn}
-          </NvButton>
-        </div>
-      </NvSettingField>
-      <NvSettingField label={copy.aboutRepoLabel} valueLabel="github.com/ccbili30-collab/novex-mobile">
-        <div className="nv-console-row">
-          <NvButton variant="secondary" onClick={() => nativeOpenExternalUrl(NOVEX_REPO_URL)}>
-            {copy.aboutOpenLinkBtn}
-          </NvButton>
-          <NvButton variant="secondary" onClick={() => void copyText('repo', NOVEX_REPO_URL)}>
-            {copiedKey === 'repo' ? copy.aboutCopiedLinkBtn : copy.aboutCopyLinkBtn}
-          </NvButton>
-        </div>
-      </NvSettingField>
-    </NvSection>
   )
 }
