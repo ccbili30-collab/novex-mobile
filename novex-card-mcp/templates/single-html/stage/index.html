@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{{CARD_NAME}}</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--nv-canvas, #f6f7f9);
+      color: var(--nv-primary-text, #18181b);
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: calc(var(--nv-safe-top, 0px) + 12px);
+      padding-bottom: calc(max(var(--nv-ime-bottom, 0px), var(--nv-safe-bottom, 0px)) + 12px);
+      padding-inline: 16px;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--nv-surface, #ffffff);
+      border: 1px solid var(--nv-divider, rgba(0, 0, 0, 0.08));
+    }
+    .title { font-size: 16px; font-weight: 600; }
+    .sub { font-size: 12px; color: var(--nv-secondary-text, #666); }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--nv-action-fill, #086a55);
+      color: var(--nv-action-fg, #fff);
+    }
+    .bubble.assistant {
+      align-self: flex-start;
+      background: var(--nv-surface, #ffffff);
+      border: 1px solid var(--nv-divider, rgba(0, 0, 0, 0.08));
+    }
+    .messages { min-height: 0; }
+    .bubble { flex-shrink: 0; overflow-wrap: anywhere; }
+    .messages:empty {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .messages:empty::before {
+      content: '这段故事从哪里开始？';
+      font: 600 19px var(--nv-font-title, system-ui);
+    }
+    .messages:empty::after {
+      content: '在下方写下你的第一句话';
+      font-size: 13px;
+      color: var(--nv-secondary-text, #555);
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+    .composer input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--nv-divider, rgba(0, 0, 0, 0.14));
+      background: var(--nv-surface, #ffffff);
+      color: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .composer button {
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--nv-action-fill, #086a55);
+      color: var(--nv-action-fg, #fff);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <div class="title" id="charName">{{CARD_NAME}}</div>
+        <div class="sub" id="statusText">等待宿主同步…</div>
+      </div>
+      <div class="sub" id="moodBadge">心情：平静</div>
+    </header>
+    <main class="messages" id="msgList" aria-live="polite"></main>
+    <form class="composer" id="sendForm">
+      <input id="inputText" aria-label="输入消息" type="text" placeholder="输入消息…" autocomplete="off" />
+      <button type="submit">发送</button>
+    </form>
+  </div>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('statusText');
+      var moodEl = document.getElementById('moodBadge');
+      var msgListEl = document.getElementById('msgList');
+      var formEl = document.getElementById('sendForm');
+      var inputEl = document.getElementById('inputText');
+      var handledTools = new Set();
+
+      function render(snapshot) {
+        if (!snapshot) return;
+        var ctx = snapshot.sessionContext || {};
+        statusEl.textContent = snapshot.isStreaming
+          ? '对方正在输入…'
+          : ('当前用户：' + ((ctx.user && ctx.user.name) || '我'));
+
+        var state = snapshot.state || {};
+        if (state.mood) moodEl.textContent = '心情：' + state.mood;
+
+        // 仅消费逐条消息的 toolCalls（避免与 snapshot.toolCalls 重复执行）
+        var msgs = Array.isArray(snapshot.messages) ? snapshot.messages : [];
+        for (var i = 0; i < msgs.length; i++) {
+          var m = msgs[i];
+          if (!Array.isArray(m.toolCalls)) continue;
+          for (var j = 0; j < m.toolCalls.length; j++) {
+            var tc = m.toolCalls[j];
+            var key = (m.id || i) + '#' + j + ':' + (tc && tc.name);
+            if (handledTools.has(key)) continue;
+            handledTools.add(key);
+            if (tc && tc.name === 'set_mood' && tc.args && tc.args.mood) {
+              moodEl.textContent = '心情：' + tc.args.mood;
+            }
+          }
+        }
+
+        msgListEl.innerHTML = '';
+        msgs.filter(function (m) {
+          return (!m.channelId || m.channelId === 'public') && (m.role === 'user' || m.role === 'assistant');
+        }).forEach(function (m) {
+          var div = document.createElement('div');
+          div.className = 'bubble ' + (m.role === 'user' ? 'user' : 'assistant');
+          div.textContent = m.content || m.error || (m.phase === 'error' ? '发送失败，请检查模型设置。' : (m.streaming ? '…' : ''));
+          if (!div.textContent) return;
+          msgListEl.appendChild(div);
+        });
+        msgListEl.scrollTop = msgListEl.scrollHeight;
+      }
+
+      formEl.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var text = (inputEl.value || '').trim();
+        if (!text || !window.NovexStage) return;
+        inputEl.value = '';
+        window.NovexStage.send(text);
+      });
+
+      if (window.NovexStage) {
+        window.NovexStage.setStatusBarStyle('dark');
+        window.NovexStage.onUpdate(render);
+        render(window.NovexStage.getState());
+      } else {
+        statusEl.textContent = '独立浏览器预览模式（未接入 Novex 宿主）';
+      }
+    })();
+  </script>
+</body>
+</html>

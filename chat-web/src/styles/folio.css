@@ -1,0 +1,101 @@
+/* Quiet, edge-to-edge phone shell. The work owns its palette, the controls use the app theme. */
+.nv-art-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px 14px; padding: 12px 3px 32px; align-items: start; }
+.nv-art-tile { display: flex; text-align: left; flex-direction: column; gap: 10px; background: none; padding: 0; border: 0; min-width: 0; }
+.nv-art-tile .nv-print { border-radius: 5px; box-shadow: var(--nv-folio-shadow); transition: transform var(--nv-dur-fast) var(--nv-ease-out); }
+.nv-art-tile:active .nv-print { transform: translateY(2px) scale(.985); }
+.nv-art-tile[data-wide=true], .nv-art-tile[data-alone=true] { grid-column: 1/-1; }
+.nv-art-tile[data-alone=true] { width: min(70%, 280px); margin-inline: auto; }
+.nv-art-gallery[data-count="1"] .nv-art-tile:not([data-wide=true]) { width: min(91%, 340px); margin: 8px auto; }
+.nv-art-tile > span { display:flex; gap: 10px; align-items: center; width: 100%; padding: 1px; }
+.nv-art-tile strong { flex: 1; font-family: var(--nv-font-title); font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-art-tile small { color: var(--nv-secondary-text); font-size: 11px; }
+.nv-art-actions { display: flex; align-items: center; gap: 2px; }
+.nv-art-actions button, .nv-art-detail .nv-back-stage-btn { min-height: 40px; min-width: 37px; font-size: 13px; }
+.nv-page-switch { display: flex; justify-content: center; align-items: center; gap: 2px; min-width: 0; }
+.nv-page-switch span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.nv-page-switch button:disabled, .nv-art-history button:disabled { opacity: .25; cursor: default; }
+.nv-art-field { display: block; width: 100%; padding: 12px 14px; margin: 8px 0; border-radius: 12px; background: var(--nv-pane); border: 1px solid transparent; outline: none; resize: none; }
+.nv-art-field:focus { border-color: var(--nv-press); }
+.nv-art-title-input { font: 600 20px/1.5 var(--nv-font-title); }
+.nv-art-note, .nv-art-error { font-size: 12px; color: var(--nv-secondary-text); text-align: center; margin: 7px 0; }
+.nv-art-error { color: var(--nv-danger); }
+.nv-art-pick { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(21%,80px),1fr)); gap: 8px; padding: 12px 0; }
+.nv-art-pick .nv-art-pick-item { display:flex; flex-direction: column; width: 100%; height: auto; padding: 3px 3px 6px; border-radius: 12px; font-size: 12px; white-space: normal; text-align: center; gap: 5px; background: var(--nv-surface); }
+.nv-art-pick .nv-art-pick-item > img, .nv-art-pick-item > span { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 9px; background: var(--nv-pane); display: flex; justify-content: center; align-items: center; -webkit-user-drag: none; }
+.nv-art-pick .nv-art-pick-item.nv-chip-btn--active, .nv-layer .nv-art-page.nv-chip-btn--active { border-color: var(--nv-press); color: var(--nv-press); background: var(--nv-accent-soft); }
+.nv-art-pick .nv-art-sample-type { background: var(--nv-ink-paper); color: var(--nv-ink-ink); font: 20px/1.45 var(--nv-font-kai); }
+.nv-art-local { display: block; width: 100%; max-height: 130px; object-fit: contain; -webkit-user-drag: none; }
+.nv-print-viewer {
+  padding: var(--nv-safe-top) 0 var(--nv-safe-bottom);
+  background: var(--nv-canvas); color: var(--nv-primary-text);
+  display: flex; flex: 1; flex-direction: column; min-height: 0;
+}
+.nv-print-viewer-zoom .nv-print { box-shadow: var(--nv-folio-shadow); }
+.nv-print-viewer-zoom { overflow: hidden; min-height: 0; flex: 1; touch-action: none; }
+.nv-print-viewer-head, .nv-print-viewer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0; padding: 6px 10px; }
+.nv-print-viewer-head strong { font: 500 16px/1.4 var(--nv-font-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-print-viewer-head button, .nv-print-viewer-foot button { color: inherit; min-height: 42px; min-width: 42px; flex-shrink: 0; background: none; border: 0; }
+.nv-print-viewer p { margin: 0; padding: 6px 15px; font-size: 12px; text-align: center; }
+
+
+.nv-story-opening { display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center;
+  background: none; border: 0; min-width: 0; width: 100%; padding: 12px 18px 20px; cursor: zoom-in; }
+.nv-story-opening .nv-print { border-radius: 5px; }
+.nv-story-opening .nv-print-wrap { flex: 0 1 auto; max-height: min(68vh,665px); }
+.nv-story-opening[data-signed=false] .nv-print-wrap { max-height: min(50vh,430px); align-items: end; }
+.nv-story-opening strong { font: 600 21px/1.6 var(--nv-font-title); max-width: 95%; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; margin-bottom: min(9vh,80px); }
+
+/* [设计意图] 带卡开局同时看见完整的画与第一句输入。
+ * 顶栏和输入区都参与排版，画页只取实际剩下的高度。
+ * 横屏或键盘占位时把画外署名并到画旁。沉浸模式的隐藏顶栏不占位。
+ * 不能按设备型号猜可用高度，也不能靠覆盖系统色来遮住画边。
+ */
+.nv-mock-topbar[aria-hidden=false]:has(+ .nv-mock-canvas-slot[data-opening=true]) {
+  position: relative; flex: none;
+}
+.nv-mock-canvas-slot[data-opening=true] { container: nv-opening / size; overflow: hidden; }
+@container nv-opening (max-height: 220px) {
+  .nv-story-opening { padding-block: 6px; flex-direction: row; gap: 12px; }
+  .nv-story-opening[data-signed=false] { container-type: size; gap: 18px; }
+  .nv-story-opening[data-signed=false] .nv-print-wrap { display: contents; }
+  .nv-story-opening[data-signed=false] .nv-print-wrap > .nv-print {
+    width: min(calc(51cqw - 18px), calc(100cqh * var(--ratio)));
+  }
+  .nv-story-opening strong { margin: 0; flex: none; max-width: 47%; font-size: 18px; }
+}
+.nv-cabin-wrap .nv-mock-canvas-slot[data-opening=true] + .nv-mock-composer-shell {
+  position: relative; transform: none; margin-bottom: calc(56px + var(--nv-safe-bottom));
+}
+html[data-native-host="android"] .nv-cabin-wrap .nv-mock-canvas-slot[data-opening=true] + .nv-mock-composer-shell {
+  transform: none; margin-bottom: calc(62px + var(--nv-safe-bottom));
+}
+.nv-cabin-wrap.nv-cabin-wrap--immersive .nv-mock-canvas-slot[data-opening=true] + .nv-mock-composer-shell { margin-bottom: var(--nv-safe-bottom); }
+html[data-ime-open="true"] .nv-cabin-wrap .nv-mock-canvas-slot[data-opening=true] + .nv-mock-composer-shell {
+  transform: none; margin-bottom: var(--nv-ime-bottom, 0px);
+}
+
+/* 有布置的作品按作者的装帧展示。只有单独一幅画时，陈列衬底取自这张画本身。 */
+.nv-art-wash {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: -1;
+  background: var(--nv-canvas);
+}
+.nv-art-wash > .nv-print {
+  width: 100%; height: 100%; opacity: .42; filter: blur(40px); transform: scale(1.28);
+  mask-image: linear-gradient(to bottom, transparent, currentColor 30%, currentColor 62%, transparent);
+}
+.nv-art-wash .nv-print canvas { width: 100%; height: 100%; object-fit: cover; }
+.nv-art-wash .nv-print-alert { display: none; }
+.nv-story-opening { position: relative; isolation: isolate; color: var(--nv-primary-text); }
+.nv-story-opening .nv-print-wrap .nv-print { box-shadow: var(--nv-cover-shadow); }
+
+
+.nv-mock-topbar-left .nv-work-title {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; min-height: 43px;
+  color: var(--nv-primary-text); background: none; border: 0;
+}
+.nv-work-title .nv-print-wrap { width: 28px; height: 33px; flex: none; }
+.nv-work-title .nv-print { border-radius: 2px; box-shadow: var(--nv-slip-shadow); }
+.nv-work-title .nv-mock-title { font: 600 16px/1.5 var(--nv-font-title); }
+.nv-mock-canvas-slot .nv-missing-work { margin: auto; min-height: 48px; color: var(--nv-press); white-space: normal; }
+@media (max-width: 339px) { .nv-work-title .nv-print-wrap { display: none; } }

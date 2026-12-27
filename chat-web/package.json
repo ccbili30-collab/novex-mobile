@@ -1,0 +1,34 @@
+{
+  "name": "noven-mobile-chat-web",
+  "version": "0.3.50",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Novex mobile conversation and card studio.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:anti-rot": "node scripts/verify-anti-rot.mjs",
+    "verify": "pnpm run check:anti-rot && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "dependencies": {
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "micromark-util-sanitize-uri": "^2.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/react": "~18.3.1",
+    "@types/react-dom": "~18.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^6.0.3",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.8"
+  }
+}

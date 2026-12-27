@@ -1,0 +1,13 @@
+Novex (诺文手机版)
+Copyright 2026 Novex contributors
+
+The original code, card templates, documentation and sample are distributed
+under the Apache License, Version 2.0. Third-party components retain their
+own licenses. The browser distribution includes web notices under
+android-host/app/src/main/assets/licenses/web.txt. Android builds also
+include the native dependency report in assets/licenses/native.txt.
+User-provided cards, model services and user content are separate.
+
+本项目的原创代码、模板、文档和示例采用阿帕奇第二版开源许可。
+第三方依赖保留原许可。网页依赖声明见上述网页许可文件。
+安卓安装包另含构建时生成的原生依赖清单。用户导入的卡片、用户内容和模型服务各自遵循原有约定。

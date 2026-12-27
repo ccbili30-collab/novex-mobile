@@ -1,0 +1,13 @@
+[
+  {
+    "name": "set_mood",
+    "description": "更新前端卡界面显示的当前心情",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mood": { "type": "string", "description": "简短心情词，如 开心/平静/专注" }
+      },
+      "required": ["mood"]
+    }
+  }
+]

@@ -1,0 +1,21 @@
+.nv-layer {
+  container: nv-layer / size;
+  position: absolute; inset: 0 0 var(--nv-ime-bottom, 0px); z-index: 140;
+  display: flex; flex-direction: column; background: var(--nv-canvas); color: var(--nv-primary-text);
+  outline: none; isolation: isolate; min-height: 0; overflow: hidden; overscroll-behavior: contain;
+  animation: nv-layer-arrive var(--nv-dur-ui) var(--nv-ease-out);
+}
+.nv-layer--sheet { justify-content: flex-end; background: var(--nv-mask); z-index: 180; padding-top: var(--nv-safe-top); }
+.nv-layer-body {
+  display: flex; flex-direction: column; min-height: 0; max-height: 91%; overflow: hidden;
+  background: var(--nv-surface); border-radius: var(--nv-panel-radius) var(--nv-panel-radius) 0 0; padding-bottom: var(--nv-safe-bottom);
+  animation: nv-layer-enter var(--nv-dur-sheet) var(--nv-ease-out);
+}
+.nv-layer-title { padding: 12px 14px 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nv-layer-title strong {
+  min-width: 0; font: 600 var(--nv-title-size)/1.5 var(--nv-font-title);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nv-layer-title button { flex: none; width: 40px; height: 40px; }
+.nv-layer-scroll { min-height: 0; overflow: auto; padding: 0 20px 22px; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) { .nv-layer, .nv-layer-body { animation: none; } }

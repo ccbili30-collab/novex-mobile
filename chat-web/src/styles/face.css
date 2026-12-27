@@ -1,0 +1,215 @@
+/* The sheet is part of the artwork. Its paper and ink stay paired across device themes. */
+:where(.nv-face-scroll, .nv-piece-content, .nv-slip-input, .nv-tones span)[data-tone="snow"] {
+  --leaf: var(--nv-ink-foam); --print: var(--nv-ink-charcoal);
+}
+:where(.nv-face-scroll, .nv-piece-content, .nv-slip-input, .nv-tones span)[data-tone="linen"] {
+  --leaf: var(--nv-ink-linen); --print: var(--nv-ink-ink);
+}
+:where(.nv-face-scroll, .nv-piece-content, .nv-slip-input, .nv-tones span)[data-tone="lake"] {
+  --leaf: var(--nv-ink-lake); --print: var(--nv-ink-pine);
+}
+:where(.nv-face-scroll, .nv-piece-content, .nv-slip-input, .nv-tones span)[data-tone="midnight"] {
+  --leaf: var(--nv-ink-night); --print: var(--nv-ink-moon);
+}
+.nv-art-detail .nv-art-actions button { min-width: 40px; min-height: 42px; }
+.nv-art-detail .nv-art-actions button:disabled { opacity: .35; }
+.nv-art-detail .nv-art-actions .nv-primary-action { padding: 0 14px; }
+.nv-face-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; scrollbar-width: none;
+  color: var(--print); background: var(--leaf); container-type: inline-size;
+}
+.nv-face-page { max-width: 650px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.nv-jacket { width: 100%; cursor: zoom-in; touch-action: pan-y; }
+.nv-jacket .nv-print { box-shadow: none; }
+.nv-face-page[data-frame="framed"] .nv-jacket { width: 86%; margin: 7% auto 3%; }
+.nv-face-page[data-frame="small"] .nv-jacket { width: 57%; margin: 7% auto 4%; }
+.nv-face-page:not([data-frame="full"]) .nv-jacket .nv-print { box-shadow: var(--nv-cover-shadow); border-radius: 5px; }
+.nv-jacket-bar { min-width: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; gap: 4px; color: color-mix(in srgb, var(--print) 74%, transparent); }
+.nv-jacket-bar button { height: 40px; flex: none; min-width: 36px; gap: 6px; color: inherit; font-size: 13px; font-weight: 500; }
+.nv-jacket-bar button[aria-pressed=true] { color: var(--nv-press); background: var(--nv-accent-soft); }
+.nv-face-dock {
+  display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid var(--nv-divider);
+  padding: 10px 15px calc(10px + var(--nv-safe-bottom)); background: var(--nv-toolbar);
+}
+.nv-face-dock button { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; padding: 0 10px; }
+.nv-face-dock .nv-primary-action {
+  flex: 1; min-height: 48px;
+  white-space: normal; max-width: 65%; font-size: 15px; line-height: 1.15;
+}
+.nv-face-dock .nv-icon-btn { min-width: 40px; color: var(--nv-danger); }
+.nv-face-dock[data-editing=true] .nv-primary-action { max-width: 48%; }
+.nv-slots { --gutter: 10px; margin: 8px 14px 26px; container-type: inline-size; }
+.nv-grid {
+  --step: calc((100cqi + var(--gutter)) / 4);
+  display: grid; grid-template-columns: repeat(4, minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows), calc(var(--step) - var(--gutter)));
+  gap: var(--gutter); position: relative; isolation: isolate;
+}
+.nv-slots[data-layout=true] .nv-grid {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--print) 20%, transparent) 1.3px, transparent 1.5px);
+  background-size: var(--step) var(--step); background-position: -5px -5px;
+}
+.nv-piece {
+  min-height: 0; min-width: 0; position: relative; scroll-margin: 20px; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; transition: transform var(--nv-dur-fast) var(--nv-ease-out);
+}
+.nv-piece-content {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+  width: 100%; height: 100%; padding: 0; border-radius: 7px; box-shadow: var(--nv-slip-shadow); cursor: pointer;
+  background: var(--leaf); color: var(--print); border: none; overflow: hidden; text-align: left;
+}
+.nv-piece-content .nv-print { box-shadow: none; min-height: 100%; min-width: 100%; width: 100%; height: 100%; }
+.nv-piece-content .nv-print canvas {
+  width: max(100%, calc(100cqh * var(--ratio))); height: auto; aspect-ratio: var(--ratio);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.nv-piece-content .nv-print { container-type: size; }
+.nv-piece-label {
+  position: absolute; display: flex; align-items: center; left: 0; bottom: 0; width: 100%; gap: 4px;
+  color: var(--nv-ink-frost); background: linear-gradient(transparent, var(--nv-ink-shade)); padding: 32px 12px 12px;
+}
+.nv-piece-label b, .nv-piece-module b {
+  min-width: 0; flex: 1; font: 600 16px/1.4 var(--nv-font-serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nv-piece-content[data-type=note] { padding: 14px; }
+.nv-piece-text {
+  display: block; font: 500 clamp(15px, 4.6cqi, 22px)/1.7 var(--nv-font-kai);
+  letter-spacing: .025em; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; text-align: start;
+}
+.nv-piece-lost, .nv-piece-module { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 8px 12px; font-size: 12px; }
+.nv-piece-lost { flex-direction: column; }
+.nv-piece-module b { font-size: 15px; }
+.nv-slots[data-layout=true] .nv-piece { touch-action: pan-y; cursor: grab; }
+.nv-piece[data-selected=true] { z-index: 2; }
+.nv-piece[data-selected=true] .nv-piece-content { outline: 2px solid var(--nv-press); outline-offset: 2px; }
+.nv-piece[data-active=true] { transition: none; z-index: 4; opacity: .87; }
+.nv-piece[data-active=true] .nv-piece-content { box-shadow: var(--nv-cover-shadow); }
+.nv-drop { background: var(--nv-accent-soft); border: 2px dashed var(--nv-press); border-radius: 7px; }
+.nv-drop[data-valid=false] { border-color: var(--nv-danger); background: color-mix(in srgb, var(--nv-danger) 14%, transparent); }
+.nv-piece [data-grip] {
+  position: absolute; right: -13px; bottom: -13px; display: grid; place-items: center; width: 42px; height: 42px; border: none;
+  border-radius: 50%; background: radial-gradient(circle, var(--nv-inverse-surface) 51%, transparent 53%);
+  color: var(--nv-inverse-text); touch-action: none; cursor: nwse-resize;
+}
+.nv-piece [data-grip=move] { left: -13px; top: -13px; right: auto; bottom: auto; cursor: grab; }
+.nv-tones { display: flex; align-items: center; padding: 8px 0; justify-content: space-evenly; }
+.nv-tones button { height: auto; display: flex; flex-direction: column; gap: 8px; }
+.nv-tones button span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--leaf); color: var(--print); border: 1px solid var(--nv-divider); }
+.nv-tones button[aria-pressed=true] span { outline: 1.5px solid var(--nv-primary-text); outline-offset: 2px; }
+.nv-slip-input {
+  display: block; width: 100%; border: 0; border-radius: 8px; padding: 22px; margin: 6px auto 16px;
+  background: var(--leaf); color: var(--print); font: 18px/1.7 var(--nv-font-kai); white-space: pre-wrap; overflow-wrap: anywhere; resize: none;
+}
+.nv-slip-input::placeholder { color: inherit; opacity: .65; }
+.nv-face-form { display: grid; margin: 12px 0 24px; }
+.nv-face-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; padding: 12px 0; }
+.nv-face-index > button { display: flex; gap: 8px; align-items: center; flex-direction: column; padding: 0; background: none; color: inherit; border: 0; min-width: 0; }
+.nv-face-index > button .nv-print-wrap { height: 112px; }
+.nv-face-index .nv-print { border-radius: 4px; }
+.nv-face-index > button span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+@container (max-width: 355px) {
+  .nv-jacket-bar button { font-size: 12px; padding: 4px; }
+  .nv-jacket-bar .nv-page-switch button { min-width: 26px; width: 26px; }
+  .nv-piece-module { gap: 4px; }
+}
+@media (max-width: 369px) {
+  .nv-face-dock { padding-inline: 8px; gap: 2px; }
+  .nv-face-dock button { font-size: 13px; padding-inline: 8px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-piece { transition: none; }
+}
+.nv-piece-content[data-fit=contain] .nv-print { background: var(--leaf); }
+.nv-piece-content[data-fit=contain] .nv-print canvas { width: min(100%, calc(100cqh * var(--ratio))); }
+.nv-shortcut { position: absolute; bottom: 9px; right: 9px; display: grid; place-items: center; width: 26px; height: 26px; background: var(--nv-mask); border-radius: 50%; color: var(--nv-ink-frost); }
+.nv-piece-module { background: color-mix(in srgb, var(--print) 5%, var(--leaf)); flex: 1; }
+.nv-face-scroll[data-arrange=true] .nv-jacket-bar { justify-content: flex-end; }
+.nv-face-dock[data-editing=true] .nv-btn-ghost-sm { min-width: 0; }
+/* 便笺在键盘上方也要能完成。小屏并排放纸色和落款按钮，输入区可独立滚动。 */
+@container nv-layer (max-height: 500px) {
+  .nv-layer-scroll:has(> textarea.nv-slip-input) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
+    padding: 0 14px 10px;
+  }
+  textarea.nv-slip-input {
+    grid-column: 1 / -1; height: clamp(66px, calc(88cqh - 182px), 195px);
+    font-size: 17px; line-height: 1.5; padding: 9px 12px; margin: 4px auto 8px;
+  }
+  textarea.nv-slip-input + .nv-tones { gap: 2px; padding: 0; justify-content: space-around; }
+  textarea.nv-slip-input + .nv-tones button { padding: 3px; gap: 4px; min-width: 40px; font-size: 11px; }
+  textarea.nv-slip-input + .nv-tones button span { width: 24px; height: 24px; }
+  textarea.nv-slip-input ~ .nv-art-note { grid-row: 3; grid-column: 1 / -1; margin: 5px 0 0; }
+  textarea.nv-slip-input ~ .nv-action-wide { grid-row: 2; grid-column: 2; margin: 0; padding-inline: 18px; }
+}
+
+.nv-face-scroll[data-solo=true] {
+  container-type: size; background: var(--nv-canvas); position: relative; isolation: isolate; color: var(--nv-primary-text);
+}
+.nv-face-scroll[data-solo=true] .nv-face-page { height: 100%; padding: 18px 20px 20px; max-width: 615px; }
+.nv-face-scroll[data-solo=true] .nv-jacket { flex: 1; min-height: 80px; align-items: center; }
+.nv-face-scroll[data-solo=true] .nv-jacket .nv-print { border-radius: 5px; box-shadow: var(--nv-cover-shadow); }
+.nv-edition-caption {
+  display: flex; align-items: center; gap: 12px; margin-top: 16px; justify-content: space-between;
+  padding-top: 11px; border-top: 1px solid var(--nv-divider); flex: none;
+}
+.nv-edition-caption .nv-art-signature {
+  flex: 1; min-width: 0; height: auto; min-height: 47px; padding: 0; gap: 11px;
+  color: inherit; justify-content: flex-start; text-align: left;
+}
+.nv-edition-caption .nv-art-signature strong {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 22px/1.55 var(--nv-font-title);
+}
+.nv-edition-caption > .nv-icon-btn { width: 43px; height: 43px; flex: none; color: inherit; }
+.nv-art-signature svg { flex: none; color: var(--nv-secondary-text); }
+.nv-art-signature small {
+  padding: 4px 5px; border-radius: 3px; color: var(--nv-press); border: 1px solid currentColor;
+  font: 600 12px/1 var(--nv-font-title); white-space: nowrap;
+}
+.nv-jacket-bar { justify-content: center; }
+.nv-jacket-bar:has(> button:only-child) { justify-content: flex-end; }
+.nv-jacket-bar > button { background: none; }
+.nv-jacket-bar + .nv-slots { margin-top: 0; }
+.nv-jacket + .nv-slots { margin-top: 14px; }
+.nv-face-dock.nv-edition-dock { padding: 10px 16px calc(10px + var(--nv-safe-bottom)); gap: 4px; }
+.nv-edition-dock .nv-btn-ghost-sm {
+  flex: 0 1 18%; padding: 2px 0; min-width: 45px; line-height: 1.15; border-radius: 6px;
+  display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-height: 48px; white-space: normal;
+}
+.nv-edition-dock .nv-btn-ghost-sm:first-child { flex-basis: 22%; min-width: 58px; }
+.nv-edition-dock .nv-primary-action { margin-left: 6px; max-width: 225px; }
+@container (max-height: 410px) {
+  .nv-face-scroll[data-solo=true] .nv-face-page { padding-block: 6px 0; }
+  .nv-edition-caption { margin: 4px auto; width: 100%; padding: 0; border: 0; }
+  .nv-edition-caption .nv-art-signature strong { font-size: 18px; }
+}
+
+
+.nv-illustrations { display: flex; gap: 14px; overflow-x: auto; padding: 5px; margin-inline: -4px; scrollbar-width: thin; }
+.nv-illustrations .nv-btn-ghost-sm {
+  display: flex; align-items: center; flex-direction: column; width: 80px; flex: none; gap: 6px;
+  height: auto; padding: 0; color: var(--nv-secondary-text); font-size: 13px; white-space: normal;
+}
+.nv-illustrations button > span { width: 100%; height: 74px; display: grid; place-items: center; border-radius: 5px; background: var(--nv-pane); }
+.nv-illustrations button[aria-pressed=true] > span { outline: 2px solid var(--nv-press); outline-offset: 2px; }
+.nv-illustrations button small { max-width: 100%; font-size: inherit; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+
+/* 欣赏沿用卡面本身，卡片位置、点击目标与导出时的排版一致。 */
+.nv-art-detail { position: relative; }
+.nv-art-detail .nv-appreciate-exit {
+  position: absolute; top: calc(var(--nv-safe-top) + 10px); right: 12px; z-index: 3;
+  color: var(--nv-primary-text); background: color-mix(in srgb, var(--nv-canvas) 78%, transparent);
+  width: 42px; height: 42px; border-radius: 50%; box-shadow: var(--nv-folio-shadow);
+}
+.nv-face-scroll[data-looking=true] { padding-block: var(--nv-safe-top) var(--nv-safe-bottom); }
+.nv-art-detail .nv-subpage-bar:has(.nv-book-tabs) .nv-art-actions { gap: 0; }
+
+
+.nv-place-pair { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--nv-divider); padding: 8px 0 12px; }
+.nv-place-pair .nv-action-row { justify-content: center; padding-block: 8px; }
+.nv-place-pair .nv-action-row > svg, .nv-place-source .nv-print-wrap { color: var(--nv-press); }
+.nv-place-pair > button + button { border-left: 1px solid var(--nv-divider); }
+.nv-place-source .nv-action-row > .nv-print-wrap { display: grid; flex: 0 0 48px; height: 54px; }
+.nv-place-source .nv-print { border-radius: 3px; }
+.nv-place-source .nv-action-row > svg { color: var(--nv-secondary-text); }
+.nv-place-source .nv-action-row > span:not(.nv-print-wrap) { min-width: 0; }
+.nv-place-source .nv-action-row + .nv-action-row { border-top: 1px solid var(--nv-divider); }

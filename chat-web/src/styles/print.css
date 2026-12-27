@@ -1,0 +1,22 @@
+.nv-print-wrap {
+  display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; min-width: 0;
+  container-type: size;
+}
+.nv-print {
+  position: relative; width: 100%; flex: none; overflow: hidden; background: var(--nv-pane);
+  box-shadow: var(--nv-folio-shadow); isolation: isolate;
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+}
+.nv-print-wrap > .nv-print { width: min(100cqw, calc(100cqh * var(--ratio))); }
+.nv-print canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nv-print canvas[data-ready=false] { visibility: hidden; }
+.nv-print-link { position: absolute; padding: 0; border: none; background: transparent; touch-action: manipulation; }
+.nv-print-link[data-reveal=true], .nv-print-link:focus-visible {
+  outline: 1.5px solid var(--nv-mist-white); outline-offset: -3px;
+  background: var(--nv-accent-line); box-shadow: 0 0 0 1px var(--nv-mask) inset;
+}
+.nv-print-alert {
+  position: absolute; top: 5px; left: 5px; right: 5px; padding: 5px 8px; background: var(--nv-surface);
+  color: var(--nv-danger); font-size: 12px; text-align: center; z-index: 1; pointer-events: none;
+}
+.nv-print--small { box-shadow: var(--nv-shadow-bubble); }

@@ -1,0 +1,37 @@
+# Node / 前端构建产物
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+
+# Android / Gradle 构建与本地配置产物
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
+
+# 系统与日志临时文件
+.DS_Store
+*.log
+*.apk.idsig
+*.zip
+*.pem
+*.key
+*.p12
+*.local
+.envrc
+!.env.example
+.novex-data/
+coverage/
+__pycache__/
+工作记录/
+experiments/
+games/
+/PC*交接说明.md
+/启动对话前端预览.command

@@ -1,0 +1,41 @@
+/* [设计意图] 打开、翻页和退出的方向是全局交互约定。
+ * 共用组件负责动作，页面只声明前进或返回。
+ * 不给单独的栏目另设动画时长，减弱动态效果时保留明确的选中位置。
+ * 作品自行创作的动画不在这里强制覆盖。
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page-motion="next"] { animation: nv-page-forward var(--nv-dur-ui) var(--nv-ease-out); }
+  [data-page-motion="previous"] { animation: nv-page-back var(--nv-dur-ui) var(--nv-ease-out); }
+}
+@keyframes nv-page-forward { from { transform: translateX(15px); opacity: .6; } }
+@keyframes nv-page-back { from { transform: translateX(-15px); opacity: .6; } }
+@keyframes nv-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.36; transform: scale(0.76); }
+}
+@keyframes nv-reveal-wipe {
+  0% { opacity: 0; filter: blur(2.6px); -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  45% { opacity: 0.72; filter: blur(0.7px); }
+  100% { opacity: 1; filter: blur(0); -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+@keyframes nv-orb-breathe {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.28; transform: scale(0.7); }
+}
+@keyframes nv-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes nv-edit-page-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes nv-layer-arrive { from { opacity: 0; } }
+@keyframes nv-layer-enter { from { transform: translateY(28px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-edit-page { animation: none; }
+  .nv-bottom-nav-pill, .nv-bottom-nav-item, .nv-seg-thumb, .nv-seg-btn,
+  .nv-primary-action, .nv-action-row, .nv-reader, .nv-art-tile .nv-print {
+    transition: none;
+  }
+}

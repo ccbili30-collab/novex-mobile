@@ -1,0 +1,12 @@
+.nv-papers { display: flex; justify-content: center; gap: clamp(6px, 2vw, 12px); padding: 6px 0; }
+.nv-phone-frame .nv-papers .nv-paper {
+  display: flex; flex: 1; max-width: 70px; min-width: 0; flex-direction: column; height: auto; padding: 0;
+  font-size: 11px; font-weight: 500; gap: 7px; color: var(--nv-secondary-text); background: none; line-height: 1.2;
+}
+.nv-papers .nv-paper :is(canvas,span) {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 9/7; height: auto; min-height: 34px;
+  border-radius: 7px; background: var(--nv-pane); border: 1px solid var(--nv-divider);
+}
+.nv-papers .nv-paper span[data-poem] { font: 20px/1 var(--nv-font-kai); background: var(--nv-ink-paper); color: var(--nv-ink-pine); }
+.nv-papers .nv-paper[aria-pressed=true] :is(canvas,span) { outline: 2px solid var(--nv-primary-text); outline-offset: 2px; }
+.nv-papers .nv-paper[aria-pressed=true] { color: var(--nv-primary-text); }

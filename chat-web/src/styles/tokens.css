@@ -1,0 +1,328 @@
+/* [设计意图] 故事、卡册、设置都使用用户选择的一套外观，暖纸也要有成套的日夜色、字形和操作反馈。
+   在根节点组合风格、明暗和强调色。小样复用同一份配色，读者明确选日夜时只改变阅读明暗。
+   独立的原稿颜料保留在表尾。只跟随界面的题名与按钮使用界面字形，正文遵循阅读偏好。
+   不得按当前栏目、是否带卡或打开了哪一层再覆盖外观，也不得把界面色写进作品或图片。 */
+:where(:root, .nv-style-swatch, [data-reader-contrast]) {
+  color-scheme: light;
+  --nv-art-opacity: .42;
+  --nv-paper-ground: #faf8f2;
+  --nv-paper-raised: #fffdf8;
+  --nv-paper-wash: #efede5;
+  --nv-paper-ink: #222b2b;
+  --nv-paper-muted: #646861;
+  --nv-paper-stamp: #a14430;
+  --nv-paper-rule: rgba(50,52,45,.14);
+  --nv-canvas: #FFFFFF;
+  --nv-pane: #F5F6F8;
+  --nv-surface: #FFFFFF;
+  --nv-surface-translucent: rgba(255, 255, 255, 0.90);
+  --nv-edge-fade: rgba(255, 255, 255, 0.96);
+  --nv-divider: rgba(15, 23, 42, 0.07);
+  --nv-hover: rgba(15, 23, 42, 0.04);
+  --nv-inverse-surface: #111827;
+  --nv-inverse-text: #FFFFFF;
+  --nv-mask: rgba(15, 23, 42, 0.32);
+
+  --nv-primary-text: #111827;
+  --nv-secondary-text: #64748B;
+  --nv-tertiary-text: #94A3B8;
+
+  --nv-default-mint: #18D6A0;
+  --nv-accent: var(--nv-default-mint);
+  --nv-accent-deep: #00C28B;
+  --nv-accent-mix: black;
+  --nv-accent-soft: #E7FBF4;
+  --nv-accent-line: rgba(24, 214, 160, 0.34);
+}
+
+:root {
+  --nv-chat-bg-image: none;
+  --nv-chat-bg-blur: 0px;
+  --nv-chat-bg-scrim: 0;
+  --nv-mist-white: #FFFFFF;
+  --nv-mist-dark: #0B0F14;
+  --nv-chat-bg-mask-color: var(--nv-mist-white);
+}
+
+:where(:root, .nv-style-swatch, [data-reader-contrast]) {
+  --nv-code-bg: #F6F8FA;
+  --nv-code-head-bg: #EEF1F5;
+  --nv-user-bubble: #F2F4F7;
+  --nv-user-bubble-line: transparent;
+  --nv-assistant-bubble: #FFFFFF;
+  --nv-assistant-bubble-line: rgba(15, 23, 42, 0.065);
+  --nv-shadow-bubble: 0 1px 4px rgba(15, 23, 42, 0.035);
+  --nv-avatar-user-bg: #E8ECF2;
+  --nv-avatar-user-fg: #334155;
+  --nv-blockquote-wash: rgba(15, 23, 42, 0.025);
+  --nv-pill-bg: rgba(255, 255, 255, 0.90);
+  --nv-shadow-float: 0 12px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --nv-shadow-composer: 0 4px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --nv-frame-bezel: rgba(15, 23, 42, 0.10);
+
+  --nv-danger: #EF4444;
+  --nv-danger-soft: rgba(239, 68, 68, 0.09);
+  --nv-danger-line: rgba(239, 68, 68, 0.32);
+  --nv-warn: #D97706;
+  --nv-warn-soft: rgba(217, 119, 6, 0.10);
+  --nv-warn-line: rgba(217, 119, 6, 0.30);
+  --nv-match-bg: rgba(24, 214, 160, 0.20);
+  --nv-match-line: rgba(0, 194, 139, 0.50);
+}
+
+:root {
+  --nv-radius: 14px;
+  --nv-radius-sm: 10px;
+  --nv-safe-top: env(safe-area-inset-top, 0px);
+  --nv-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nv-dur-micro: 130ms;
+  --nv-dur-fast: 180ms;
+  --nv-dur-ui: 240ms;
+  --nv-dur-popover: 250ms;
+  --nv-dur-page: 300ms;
+  --nv-dur-sheet: 320ms;
+  --nv-dur-immersive: 340ms;
+  --nv-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nv-ease-breath: cubic-bezier(0.22, 1, 0.36, 1);
+  --nv-ease-exit: cubic-bezier(0.4, 0, 0.2, 1);
+  --nv-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+
+  --nv-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+  --nv-font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --nv-font-kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "BiauKai", "FangSong", serif;
+  --nv-font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --nv-font-reading: var(--nv-font-sans);
+  --nv-reading-size: 15.5px;
+  --nv-reading-leading: 1.74;
+  --nv-reading-tracking: 0.01em;
+}
+
+:where(:root[data-theme="dark"], :root[data-theme="dark"] .nv-style-swatch, [data-reader-contrast="dark"]) {
+  color-scheme: dark;
+  --nv-art-opacity: .48;
+  --nv-paper-ground: #1d2223;
+  --nv-paper-raised: #282e2f;
+  --nv-paper-wash: #151a1b;
+  --nv-paper-ink: #f6f0e4;
+  --nv-paper-muted: #bbb8af;
+  --nv-paper-stamp: #f1a388;
+  --nv-paper-rule: rgba(246,240,228,.16);
+  --nv-canvas: #0E1114;
+  --nv-pane: #15191E;
+  --nv-surface: #1B2026;
+  --nv-surface-translucent: rgba(14, 17, 20, 0.90);
+  --nv-edge-fade: rgba(14, 17, 20, 0.96);
+  --nv-divider: rgba(255, 255, 255, 0.08);
+  --nv-hover: rgba(255, 255, 255, 0.055);
+  --nv-inverse-surface: #F8FAFC;
+  --nv-inverse-text: #0E1114;
+  --nv-mask: rgba(0, 0, 0, 0.56);
+
+  --nv-primary-text: #F1F5F9;
+  --nv-secondary-text: #94A3B8;
+  --nv-tertiary-text: #64748B;
+
+  --nv-accent: #2EE6B0;
+  --nv-accent-deep: #22DBA5;
+  --nv-accent-mix: white;
+  --nv-accent-soft: rgba(46, 230, 176, 0.14);
+  --nv-accent-line: rgba(46, 230, 176, 0.34);
+
+  --nv-code-bg: #14181D;
+  --nv-code-head-bg: #1B2027;
+  --nv-user-bubble: #222831;
+  --nv-user-bubble-line: transparent;
+  --nv-assistant-bubble: #181D23;
+  --nv-assistant-bubble-line: rgba(255, 255, 255, 0.075);
+  --nv-shadow-bubble: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --nv-avatar-user-bg: #2A313B;
+  --nv-avatar-user-fg: #CBD5E1;
+  --nv-blockquote-wash: rgba(46, 230, 176, 0.045);
+  --nv-pill-bg: rgba(27, 32, 38, 0.88);
+  --nv-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --nv-shadow-composer: 0 8px 26px rgba(0, 0, 0, 0.36);
+  --nv-frame-bezel: rgba(255, 255, 255, 0.10);
+
+  --nv-danger: #F87171;
+  --nv-danger-soft: rgba(248, 113, 113, 0.14);
+  --nv-danger-line: rgba(248, 113, 113, 0.40);
+  --nv-warn: #FBBF24;
+  --nv-warn-soft: rgba(251, 191, 36, 0.14);
+  --nv-warn-line: rgba(251, 191, 36, 0.40);
+  --nv-match-bg: rgba(46, 230, 176, 0.22);
+  --nv-match-line: rgba(46, 230, 176, 0.56);
+}
+
+html[data-font="sans"] { --nv-font-reading: var(--nv-font-sans); }
+html[data-font="serif"] { --nv-font-reading: var(--nv-font-serif); }
+html[data-font="kai"] { --nv-font-reading: var(--nv-font-kai); }
+
+html[data-size="sm"] { --nv-reading-size: 14.5px; }
+html[data-size="md"] { --nv-reading-size: 15.5px; }
+html[data-size="lg"] { --nv-reading-size: 17px; }
+
+
+/* 形状和层次同样属于全局风格。只在这里定义主操作、页签、底栏和编辑纸面的样式。 */
+:where(:root, .nv-style-swatch, [data-reader-contrast]) {
+  --nv-font-title: var(--nv-font-sans);
+  --nv-press: color-mix(in srgb, var(--nv-accent-deep) 58%, var(--nv-primary-text));
+  --nv-action-fill: var(--nv-press);
+  --nv-action-fg: var(--nv-inverse-text);
+  --nv-action-radius: 999px;
+  --nv-action-wide-radius: 14px;
+  --nv-toolbar: var(--nv-surface);
+  --nv-tab-track: var(--nv-pane);
+  --nv-tab-border: var(--nv-divider);
+  --nv-tab-fill: var(--nv-surface);
+  --nv-tab-shadow: var(--nv-shadow-bubble);
+  --nv-tab-mark: transparent;
+  --nv-nav-fill: var(--nv-accent-soft);
+  --nv-nav-active: var(--nv-press);
+  --nv-list-base: var(--nv-pane);
+  --nv-list-fill: var(--nv-surface);
+  --nv-list-border: 1px solid var(--nv-divider);
+  --nv-list-radius: 16px;
+  --nv-list-shadow: var(--nv-shadow-bubble);
+  --nv-list-inset: 14px;
+  --nv-list-icon: var(--nv-accent-soft);
+  --nv-panel-radius: 24px;
+  --nv-popover-radius: 16px;
+  --nv-composer-radius: 23px;
+  --nv-label: var(--nv-secondary-text);
+  --nv-title-size: 16px;
+  --nv-menu-title-size: 14px;
+  --nv-avatar-assistant-bg: var(--nv-accent-soft);
+  --nv-avatar-assistant-fg: var(--nv-press);
+}
+
+:where(:root[data-style="warm-paper"], .nv-style-swatch[data-style="warm-paper"],
+       :root[data-style="warm-paper"] [data-reader-contrast]) {
+  --nv-canvas: var(--nv-paper-ground);
+  --nv-pane: var(--nv-paper-wash);
+  --nv-surface: var(--nv-paper-raised);
+  --nv-toolbar: var(--nv-canvas);
+  --nv-surface-translucent: color-mix(in srgb, var(--nv-surface) 92%, transparent);
+  --nv-edge-fade: color-mix(in srgb, var(--nv-canvas) 96%, transparent);
+  --nv-primary-text: var(--nv-paper-ink);
+  --nv-secondary-text: var(--nv-paper-muted);
+  --nv-tertiary-text: var(--nv-paper-muted);
+  --nv-divider: var(--nv-paper-rule);
+  --nv-inverse-surface: var(--nv-primary-text);
+  --nv-inverse-text: var(--nv-canvas);
+  --nv-accent: var(--nv-paper-stamp);
+  --nv-accent-deep: var(--nv-accent);
+  --nv-press: var(--nv-accent);
+  --nv-hover: color-mix(in srgb, var(--nv-primary-text) 6%, transparent);
+  --nv-code-bg: var(--nv-pane);
+  --nv-code-head-bg: color-mix(in srgb, var(--nv-primary-text) 5%, var(--nv-pane));
+  --nv-user-bubble: var(--nv-pane);
+  --nv-assistant-bubble: var(--nv-surface);
+  --nv-user-bubble-line: var(--nv-divider);
+  --nv-assistant-bubble-line: var(--nv-divider);
+  --nv-avatar-user-bg: var(--nv-pane);
+  --nv-avatar-user-fg: var(--nv-primary-text);
+  --nv-blockquote-wash: var(--nv-hover);
+  --nv-pill-bg: var(--nv-surface-translucent);
+  --nv-font-title: var(--nv-font-serif);
+  --nv-action-fill: var(--nv-inverse-surface);
+  --nv-action-radius: 9px;
+  --nv-action-wide-radius: 9px;
+  --nv-tab-track: transparent;
+  --nv-tab-fill: transparent;
+  --nv-tab-border: transparent;
+  --nv-tab-shadow: none;
+  --nv-tab-mark: var(--nv-press);
+  --nv-nav-fill: transparent;
+  --nv-list-base: var(--nv-canvas);
+  --nv-list-fill: transparent;
+  --nv-list-border: none;
+  --nv-list-radius: 0px;
+  --nv-list-shadow: none;
+  --nv-list-inset: 4px;
+  --nv-list-icon: transparent;
+  --nv-panel-radius: 18px;
+  --nv-popover-radius: 11px;
+  --nv-composer-radius: 14px;
+  --nv-label: var(--nv-press);
+  --nv-title-size: 18px;
+  --nv-menu-title-size: 16px;
+}
+
+:where(:root[data-accent="custom"], :root[data-accent="custom"] [data-reader-contrast]) {
+  --nv-accent: var(--nv-custom-accent);
+  --nv-accent-deep: color-mix(in srgb, var(--nv-accent) 80%, var(--nv-accent-mix));
+  --nv-press: color-mix(in srgb, var(--nv-accent-deep) 43%, var(--nv-primary-text));
+  --nv-action-fill: var(--nv-press);
+}
+:where(:root[data-style="warm-paper"], .nv-style-swatch[data-style="warm-paper"], :root[data-accent="custom"],
+       :root:is([data-style="warm-paper"],[data-accent="custom"]) [data-reader-contrast]) {
+  --nv-accent-soft: color-mix(in srgb, var(--nv-accent) 11%, var(--nv-surface));
+  --nv-accent-line: color-mix(in srgb, var(--nv-accent) 38%, transparent);
+  --nv-match-bg: color-mix(in srgb, var(--nv-accent) 20%, transparent);
+  --nv-match-line: color-mix(in srgb, var(--nv-accent) 52%, transparent);
+}
+
+/* 聊天背景图激活时的浅色白字 / 深色墨字自适应承托 */
+html[data-has-bg="true"] .nv-stream-shell::before,
+html[data-has-bg="true"] .nv-stream-shell::after {
+  display: none;
+}
+
+html[data-has-bg="true"][data-bg-text="light"] .nv-stream-shell {
+  --nv-primary-text: #F8FAFC;
+  --nv-secondary-text: rgba(241, 245, 249, 0.78);
+  --nv-tertiary-text: rgba(226, 232, 240, 0.56);
+  --nv-user-bubble: rgba(15, 23, 42, 0.62);
+  --nv-assistant-bubble: rgba(15, 23, 42, 0.48);
+  --nv-assistant-bubble-line: rgba(255, 255, 255, 0.14);
+  --nv-divider: rgba(255, 255, 255, 0.14);
+  --nv-code-bg: rgba(15, 23, 42, 0.72);
+  --nv-code-head-bg: rgba(15, 23, 42, 0.84);
+  --nv-pill-bg: rgba(15, 23, 42, 0.72);
+}
+
+html[data-has-bg="true"][data-bg-text="dark"] .nv-stream-shell {
+  --nv-primary-text: #0F172A;
+  --nv-secondary-text: rgba(15, 23, 42, 0.72);
+  --nv-tertiary-text: rgba(15, 23, 42, 0.50);
+  --nv-user-bubble: rgba(255, 255, 255, 0.78);
+  --nv-assistant-bubble: rgba(255, 255, 255, 0.68);
+  --nv-assistant-bubble-line: rgba(15, 23, 42, 0.09);
+  --nv-divider: rgba(15, 23, 42, 0.10);
+  --nv-code-bg: rgba(255, 255, 255, 0.84);
+  --nv-code-head-bg: rgba(241, 245, 249, 0.90);
+  --nv-pill-bg: rgba(255, 255, 255, 0.82);
+}
+
+/* Pigments belong to the work. They remain identical under light and dark chrome. */
+:root {
+  --nv-ink-ink: #252A28;
+  --nv-ink-paper: #F5EEDC;
+  --nv-ink-frost: #FFFFFF;
+  --nv-ink-mist: #C4D6D6;
+  --nv-ink-pine: #29574E;
+  --nv-ink-cinnabar: #B03E2C;
+  --nv-ink-gold: #D9B275;
+  --nv-ink-night: #13282E;
+  --nv-ink-indigo: #313957;
+  --nv-ink-rose: #E4B1AD;
+  --nv-folio-shadow: 0 2px 4px rgba(21,31,26,.09), 0 16px 38px -12px rgba(21,31,26,.32);
+  --nv-ink-shade: rgba(6,14,17,.76);
+  --nv-ink-clear: rgba(6,14,17,0);
+}
+
+/* Printed grounds are pigment, independent from the device theme. */
+:root {
+  --nv-cover-tide: #d6e6dd #fff1ce #e38b50 #9abeb0 #60998e #276868 #113b42 #09262f;
+  --nv-cover-dusk: #fac7ac #ffefca #ef6b42 #e9a883 #cf7370 #854b58 #492f42 #301f36;
+  --nv-cover-night: #0e203a #72b3bf #ffdd9f #7ca5bb #527ba0 #2c547b #152e52 #091630;
+  --nv-cover-mist: #e1e8ee #f8f6f0 #e7a456 #becdd8 #89a4bc #657a9b #344e71 #203658;
+  --nv-cover-shadow: 0 24px 34px -17px rgba(26,40,52,.31), 0 3px 6px rgba(26,40,52,.09);
+  --nv-slip-shadow: 0 5px 12px -4px rgba(26,40,52,.16), 0 1px 2px rgba(26,40,52,.05);
+  --nv-ink-charcoal: #212725;
+  --nv-ink-linen: #f6f3eb;
+  --nv-ink-lake: #e4eeeb;
+  --nv-ink-moon: #e5edf6;
+  --nv-ink-foam: #f7faf9;
+}

@@ -1,0 +1,26 @@
+{
+  "experiment": "novex-content-exchange",
+  "version": 2,
+  "card": {
+    "id": "{{CARD_ID}}",
+    "kind": "WORLD",
+    "name": "{{CARD_NAME}}",
+    "modules": [
+      {
+        "id": "m-overview",
+        "name": "基础设定",
+        "temporality": "CONSTANT",
+        "blocks": [
+          {
+            "kind": "text",
+            "id": "b-overview",
+            "content": "ref-overview"
+          }
+        ]
+      }
+    ]
+  },
+  "contents": {
+    "ref-overview": "这是一张 Novex 多文件离线前端卡（Vite + TypeScript 模板）。"
+  }
+}
