@@ -1,4 +1,5 @@
-import type { Locale, ManualChapter } from './locales'
+import { getCopy, type Locale, type ManualChapter } from './locales'
+import { memoryCopy } from './memory'
 
 type Topic = [id: string, short: string, title: string, lead: string, ...rows: [string, string][]]
 const zh: Topic[] = [
@@ -13,8 +14,8 @@ const zh: Topic[] = [
     ['3　怎么停','回同一栏清空内容，从下一次发送起停止。旧回复不改，其他故事不会跟着改。不要在这里写密码或密钥。'],
     ['每次开新局都用','在卡片的「开局规则 → 每轮提醒」里填写并保存。从这张卡开始新故事会带上它。已经开局的故事仍在「每轮附言」里单独改。']],
   ['memory','记忆','哪些事能带到下一段故事','每轮附言只管本局。动态记忆树收录这段故事的线索。跨会话记忆用来保存你希望其他故事也知道的事。',
-    ['默认关闭','打开「我的 → 跨会话记忆 → 新记一条」。写「我叫小满，喜欢喝桂花茶」，关键词填「点单、喝茶」，点「保存」再打开「在不同故事中使用」。在另一段故事里问「帮我点单」，才会带上这条资料。留空关键词就每轮带上。'],
-    ['从已有故事挑一条','「会话设置 → 扮演与卡 → 动态记忆树 → 查看 / 管理」中点「存入跨会话记忆」，检查正文、关键词后保存。只保存选中的副本，不会自动复制其他聊天。最多 12 条，每条正文 400 字。'],
+    ['默认关闭','打开「我的 → 跨会话记忆 → 新记一条」。写「我叫小满，喜欢喝桂花茶」，关键词填「点单、喝茶」，点「保存」再打开「在不同故事中使用」。只要本轮原话里有其中一个词就会带上。换个故事发「帮我点单」试试，再说「出发吧」作对照。留空关键词就每轮带上。'],
+    ['从已有故事挑一条','「会话设置 → 扮演与卡 → 动态记忆树 → 查看 / 管理」中点「存入跨会话记忆」，检查正文、关键词后保存。只保存选中的副本，不会自动复制其他聊天。最多 12 条，每条正文 400 字，关键词栏共 100 字。'],
     ['修改或忘掉','在「我的 → 跨会话记忆」逐条编辑或点两次删除。关掉开关保留条目，停止后续带入。若在等待时更改本轮使用的记忆，后续重试或工具追问会停止。已发出的请求和旧回复无法收回。删原故事不删另存的副本。只在本机保存，不进备份，不跨设备同步。带互动舞台的故事不使用这些记忆。'],
     ['只记在本局','动态记忆树里点「手动记一条」，写标题、正文和触发词。触发词用顿号隔开，需在本轮原话中出现。也可把自动记忆间隔设为 4，每四轮对话尝试额外请求模型提炼，填 0 停止。提炼失败可点重试。自动条目跟随原消息分支。']],
   ['chat','发消息','对话、工作和附件','用顶栏「对话」推剧情，用「工作」让助手做卡、改卡和整理设定。切换保留文字，回到对话后不重放工作工具记录。对话也能按需查设定。',
@@ -32,7 +33,7 @@ const zh: Topic[] = [
     ['模型与注入','改「当前系统提示词」后点「保存系统提示词」。长设定可先点「一键提纯」，看过拆出的规则和文风再应用。会用到当前设定与近期对话。用「恢复全局默认」撤回独立提示词。'],
     ['文风和温度','文风可以写「第一人称，短句，多写声音」。温度低通常更稳定，高则更多变化。部分推理模型固定温度。'],
     ['骰子和账本','在「注入」中开检定骰子，提示模型在不确定动作时写百分骰、目标和结果。状态账本让模型在结尾跟踪物品、线索、关系等。两者都由模型写，重要数值请核对。'],
-    ['现实信息','开总开关后单选时间、时区与语言、设备与屏幕、网络与电量、网络地址与地区。查看预览再发送。查地区会联网，开启的资料会进入模型请求。']],
+    ['现实信息','打开「模型与注入 → 注入现实信息」。日期与时间、时区与语言、设备与屏幕、网络与电量、IP（网络地址）与地区可以分别开关，也可以同时开启。查看预览再发送。查地区会联网，开启的资料会进入模型请求。']],
   ['cards','做卡','从名字到第一场故事','在「卡册工坊」新建世界卡或角色卡。可以自己从第一节写起、套章节提纲，或请助手一起创作。',
     ['名字与简介','加档案图、名字、简介和标签。简介会进入对话，秘密留在有条件的正文。标题写「地点 / 港口」可以分组。'],
     ['设定何时出现','章节里的书本按钮可选「始终带入」「提到时带入」或「按需查阅」。始终带入每轮给正文。提到时带入只看本轮原话，填入多个关键词时命中一个即可。按需查阅先给目录，助手需要时再读正文。'],
@@ -46,7 +47,12 @@ const zh: Topic[] = [
   ['stage','互动卡','导入、试玩和排错','在「卡册工坊 → 导入」选择可信的 .novex.zip（互动卡压缩包），点「开始新故事 → 互动」。如果输入框挡住按钮，点画面边缘的「进入沉浸」，用完点「退出沉浸」再切回对话。',
     ['使用范围','单页和多文件卡都可以在安卓或电脑本机部署版使用。多文件资源保存在设备或本机部署目录，请保留原包。换机重导原卡包会生成新卡，不能自动接回旧故事的互动进度。互动卡可以请求发送消息、读故事内容或调用已配置的扩展能力。'],
     ['调试','工作模式中可请助手修改互动卡。出现运行错误时查看报错，决定是否发给助手处理。看到「撤销上次前端修改」时可以撤销最近一次改动。'],
-    ['自己做卡','「我的 → 关于与更新」可打开仓库下载前端卡开发工具。电脑本机版可直接打开「前端卡测试平台」，点「试用示例卡」或拖入文件。用模拟回复检查消息、横屏、键盘遮挡和运行错误，不用提供故事和模型密钥。']],
+    ['自己做卡','电脑本机版在「我的 → 关于与更新」可直接打开「前端卡测试平台」，点「试用示例卡」或拖入文件。用模拟回复检查消息、横屏、键盘遮挡和运行错误，不用提供故事和模型密钥。']],
+  ['local','本机部署','在自己的电脑上用手机版和制卡工具','从「我的 → 关于与更新 → 获取新版更新 → 打开链接」进入下载页。只用模拟对话试卡，无需密钥。',
+    ['下载哪一个','选 Novex-local（手机版完整包）可以同时用手机版和测试平台。只试卡选 Novex-card-lab（独立测试包）。两个包都含前端卡工具，单独接入助手也可只下 novex-card-mcp（制卡工具）。'],
+    ['怎么启动','电脑先装 Node.js 24（脚本运行环境）。完整解压手机版或测试包，在解压目录用终端运行 node start.mjs（启动服务），在浏览器打开终端显示的地址。默认手机版端口是 5174，测试平台是 5175。关掉终端会停止服务。'],
+    ['让助手做卡','把工具目录里的 src/server.mjs（服务入口）完整路径填进助手的 MCP（模型上下文协议）配置，用 node（运行命令）启动。目录内的 README.md（使用说明）有配置示例。请助手先创建和检查卡片，再打包、预览。'],
+    ['测试与预览','先打开测试页，看到「可接收开发工具预览」再让助手发送预览。也可以直接把未解压的卡包拖进去。输入一句模拟回复，检查收发、报错和重载后的状态。更新前请备份，换浏览器或端口会看到另一份资料库。']],
   ['services','图像与语音','分别配置生图和朗读','「我的 → 模型与联网 → 扩展能力模型」里分别打开「生图模型」或「语音模型」。',
     ['设置','添加供应商，填写接口地址与密钥，获取或手填模型代号。语音可填音色编号。保存并设为当前启用。两种服务各用自己的配置。'],
     ['使用','在支持的对话中请助手生成图片，或点回复的朗读按钮播放、停止。互动卡也可能发起调用。文字或画面描述会交给所选服务，可能额外计费。']],
@@ -75,7 +81,7 @@ const en: Topic[] = [
     ['Stop or reuse','Clear the field to stop on the next turn. To start new stories with it, edit the card’s Story defaults → Each turn. Existing stories keep their own notes.']],
   ['memory','Memory','Decide what carries over','Cross-chat memory is off by default. It never automatically copies your conversation history.',
     ['Add','Me → Cross-chat memory → Add a note. Write “I prefer tea”, add “order, breakfast”, save and turn on sharing. Ask for breakfast in a different story. Leave keywords blank to include the note every turn.'],
-    ['Save a copy','In Session → Role & Cards → Live Memory Tree, save a copy after reviewing the text and keywords. Up to 12 notes of 400 characters each. No sharing in stories with interactive stages.'],
+    ['Save a copy','In Session → Role & Cards → Live Memory Tree, save a copy after reviewing the text and keywords. Up to 12 notes of 400 characters each, with up to 100 characters for keywords. No sharing in stories with interactive stages.'],
     ['Manage','Edit or confirm deletion in Me. Switching off keeps the notes and stops future sharing. Editing an active note can stop pending retries and follow-up requests. Sent requests cannot be recalled. Copies survive story deletion. They stay on this device and are excluded from backups.'],
     ['Story only','In the tree, add a title, text and comma-separated triggers. A trigger must occur in your own message. Set the interval to 4 for an extra model request every four chat turns or 0 to stop. Extracted memories follow their branch. Tap a failed extraction to retry.']],
   ['chat','Chat','Talk or work','Use Chat to play or look up chapters. Work can edit cards and settings. When you switch back, text stays and work tool logs are omitted.',
@@ -103,6 +109,11 @@ const en: Topic[] = [
   ['stage','Interactive','Test an interactive card','Import a trusted .novex.zip in Card Studio, start a story and use the interactive tab to switch views. Enter immersive mode at the edge of the screen if the composer covers a button.',
     ['Files','Android and the local server support single and multi-file cards. Keep original archives. Reimporting creates a new card and cannot automatically reconnect old progress. Cards may see story content, send messages or use configured services.'],
     ['Debug','In Work, review errors before sharing them with your assistant. Undo the last stage edit when available. Get the tools from the repository in About. On the local server, open the card lab directly from About. Try mock replies, rotation and errors without your real chat or keys.']],
+  ['local','Local setup','Run the app and test cards on a computer','Open the releases page in Me → About & Updates. No API key is needed for the simulated conversation.',
+    ['Choose a download','Novex-local includes the app and lab. Novex-card-lab runs the lab alone. Both include the tools. Download novex-card-mcp on its own to connect an assistant.'],
+    ['Start','Install Node.js 24 and fully extract the local or lab package. Run node start.mjs there. Open the printed URLs in a browser. The defaults are 5174 for the app and 5175 for the lab. Keep the terminal open.'],
+    ['Connect an assistant','Configure MCP to run node with the full path to src/server.mjs in the tool folder. See README.md for an example. Ask the assistant to create, validate, package and preview a card.'],
+    ['Preview','Open the lab first and wait for it to connect, then request a preview. You can also drop a zipped card onto the page. Try a simulated response, check errors and reload to inspect saved state. Back up before updating. A new browser or port opens a separate library.']],
   ['services','Media','Configure images and speech','In Models & Search choose the image or voice service.',
     ['Configure','Add a provider, URL and key, fetch or type a model ID, optionally enter a voice ID, save and activate.'],
     ['Use','Ask for an image or tap the speech control on a reply to start or stop. Stages may also invoke these services. Sent descriptions or text can incur fees.']],
@@ -119,11 +130,69 @@ const en: Topic[] = [
     ['Versions','Open About to check releases. Keep the browser, address and local data folder when updating the desktop-hosted version.']],
 ]
 
+// Index the actual settings labels as well as common words a reader might use.
+// Both the index and searches stay on this device.
+function buildIndex(locale: Locale, topics: Topic[]) {
+  const c = getCopy(locale)
+  const m = memoryCopy[locale]
+  const labels: Record<string, string[]> = {
+    start: [c.meRowConnectTitle, c.baseUrlLabel, c.apiKeyLabel, c.protocolLabel, c.providerAddModelLabel, '供应商', '接口密钥', 'API', '模型配置'],
+    reminder: [c.sessionRemindLabel, '每轮提醒', '每回合附言', '每次提醒', '附言', 'per turn note', 'per turn notes'],
+    memory: [m.title, m.use, m.add, m.share, c.memoryTreeCaption, c.memoryTreeAddBtn, c.memoryTreeIntervalLabel,
+      '跨对话记忆', '长期记忆', '共享记忆', '记忆树', '自动记忆', 'cross session memory'],
+    chat: [c.modeTalk, c.modeWork, c.composerExpandBtn, c.composerAttachLabel, c.composerUploadFile, c.composerUploadImage, c.thinkingEffortLabel, '附件', '发送文件'],
+    history: [c.actionForkSession, c.previewTopbarSearch, c.readerTitle, c.sessionGroupArchived, c.sessionPinAction, '分支', '分叉', '沉浸阅读'],
+    rules: [c.meRowDefaultsTitle, c.sessionTabModel, c.sessionTabRole, '会话设置', c.storyDice, c.storyLedger, c.systemPromptLabel, c.sessionStyleLabel, c.sessionTempLabel,
+      c.realitySection, c.realityMasterTitle, c.realityTimeTitle, c.realityTimezoneTitle, c.realityDeviceTitle, c.realityBatteryTitle, c.realityIpTitle],
+    cards: [c.cardStartChatBtn, c.cardUpdateAvailableBadge, '角色卡', '世界卡', '角色设定'],
+    art: ['卡面设计', '封面', '图层', '画页', '自定义排版'],
+    stage: [c.stageEnterBtn, c.immersiveEnterLabel, '前端卡', '互动卡', '导入卡包', 'novex.zip'],
+    local: [c.aboutLabLabel, c.aboutReleasesLabel, 'MCP', '模型上下文协议', '制卡工具', '测试平台', '安装手机版', '电脑部署', '本地部署', 'self hosting', 'card lab'],
+    services: ['绘图', '画图', '生图', '生成图片', '朗读', '语音合成', 'TTS', 'text to speech'],
+    context: [c.meRowUsageTitle, c.ctxKeepRecentLabel, c.ctxCachedLabel, c.dividerLabel, '上下文', '压缩上下文', 'token', 'tokens'],
+    appearance: [c.meRowAppearanceTitle, c.meRowBackgroundTitle, c.sessionBgLabel, c.backgroundKeepAlive, c.backgroundNotify, c.notificationPermissionLabel,
+      c.accentColorLabel, c.themeModeLabel, c.surfaceLabel, '深色模式', '黑夜模式', '主动联系', '免打扰'],
+    backup: [c.meRowBackupTitle, c.meRowAboutTitle, c.aboutCheckUpdateBtn, c.previewExportMd, c.previewExportJson, c.importLegacyChatsBtn,
+      c.exportFullBackupBtn, c.importFullBackupBtn, c.exportSelectedCardsBtn, '迁移', '换手机', '换电脑', '恢复备份'],
+  }
+  return topics.map(([id, shortTitle, title, summary, ...rows]) => {
+    const chapter: ManualChapter = { id, shortTitle, title, summary, bullets: rows.map(([label, desc]) => ({ label, desc })) }
+    const names = [shortTitle, title, ...rows.map(([label]) => label), ...labels[id]].map(normalize)
+    return { chapter, names, body: normalize([summary, ...rows.flat()].join(' ')) }
+  })
+}
+
+function normalize(value: string): string {
+  return value.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]+/gu, ' ').replace(/\s+/g, ' ').trim()
+}
+
+const index = { zh: buildIndex('zh', zh), en: buildIndex('en', en) }
+
 export function getUserManualChapters(locale: Locale, query = ''): ManualChapter[] {
-  const words = query.toLowerCase().trim().split(/\s+/)
-  return (locale === 'zh' ? zh : en)
-    .filter(topic => words.every(word => topic.slice(1).flat().join(' ').toLowerCase().includes(word)))
-    .map(([id, shortTitle, title, summary, ...rows]) => ({
-      id, shortTitle, title, summary, bullets: rows.map(([label, desc]) => ({ label, desc })),
-    }))
+  const topics = index[locale]
+  if (!query.trim()) return topics.map(t => t.chapter)
+  const full = normalize(query)
+  if (!full) return []
+  // Prefer the literal label. If that misses, keep the subject of a short question.
+  const search = (q: string) => {
+    const words = q.split(' ').filter(Boolean)
+    if (!words.length) return []
+    return topics.map(({ chapter, names, body }) => {
+      const score = words.reduce((sum, word) => sum + (names.includes(word) ? 5 :
+        names.some(name => name.includes(word)) ? 3 : body.includes(word) ? 1 : -Infinity), 0)
+      return { chapter, score: score + (names.includes(q) ? 10 : 0) }
+    }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).map(item => item.chapter)
+  }
+  const direct = search(full)
+  if (direct.length) return direct
+  const question = full
+    .replace(/请问|我想知道|我的|想要|怎么样|怎样|如何|怎么|在哪里|在哪儿|在哪|哪里|是什么|能不能|可以|为什么|找不到|有没有|吗$|呢$/g, ' ')
+  const label = normalize(question)
+  const subject = question
+    .replace(/使用|启用|停用|开启|打开|关闭|关掉|取消|接入|设置|配置|操作|添加|用$|关$|开$/g, ' ')
+    .replace(/\b(how|where|can|do|i|to|the|a|my|use|enable|disable|turn on|turn off|set up)\b/g, ' ')
+  const main = normalize(subject)
+  if (!main) return []
+  if (label !== full && topics.some(topic => topic.names.includes(label))) return search(label)
+  return main !== full ? search(main) : []
 }

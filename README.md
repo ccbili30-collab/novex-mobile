@@ -1,22 +1,22 @@
 # Novex · 诺文手机版
 
-[English（英文说明）](README.en.md) · [下载 0.3.50](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.50) · [做一张自己的卡](docs/卡面与故事.md)
+[English（英文说明）](README.en.md) · [下载 0.3.51](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.51) · [做一张自己的卡](docs/卡面与故事.md)
 
 把手机版运行在自己的电脑上，写角色、排卡面、开故事，或在独立测试页里调试互动卡。只做卡、看说明和模拟回复无需模型密钥。真实对话使用你选择的模型服务。
 
 | 想做什么 | 下载 | 怎么开始 |
 | --- | --- | --- |
-| 在电脑上使用手机版 | [手机版、本机测试平台和开发工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/Novex-local-0.3.50.zip) | 解压，在目录里运行 `node start.mjs` |
-| 只试卡 | [独立测试平台，含开发工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/Novex-card-lab-0.3.50.zip) | 解压，运行 `node start.mjs`，点「试用示例卡」 |
-| 给助手加上做卡能力 | [MCP（模型上下文协议）工具和测试](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/novex-card-mcp-0.3.50.zip) | 参考[工具配置](novex-card-mcp/README.md) |
-| 先拿一张卡体验 | [雾港来信 · 示例卡](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/harbour.novex.zip) | 不用解压，拖到测试页或从卡册导入 |
+| 在电脑上使用手机版 | [手机版、本机测试平台和开发工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-local-0.3.51.zip) | 解压，在目录里运行 `node start.mjs` |
+| 只试卡 | [独立测试平台，含开发工具](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-card-lab-0.3.51.zip) | 解压，运行 `node start.mjs`，点「试用示例卡」 |
+| 给助手加上做卡能力 | [MCP（模型上下文协议）工具和测试](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/novex-card-mcp-0.3.51.zip) | 参考[工具配置](novex-card-mcp/README.md) |
+| 先拿一张卡体验 | [雾港来信 · 示例卡](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/harbour.novex.zip) | 不用解压，拖到测试页或从卡册导入 |
 
 ## 第一次打开
 
 1. 安装 [Node.js 24（脚本运行环境）](https://nodejs.org/)。下载上表前两项中的一项，完整解压。它们已经构建好，无需安装前端依赖。
 2. 在解压目录打开终端运行 `node start.mjs`。也可以双击 `Start.cmd`（视窗系统）或 `Start.command`（苹果电脑），会尝试自动打开浏览器。系统阻止双击时使用终端命令。
 3. 使用近期的 Chrome（谷歌浏览器）或 Edge（微软浏览器）打开[手机版](http://127.0.0.1:5174)或[前端卡测试平台](http://127.0.0.1:5175)。单独测试包只开后一个地址。保持终端运行，按 `Ctrl+C`（中断运行）停止。
-4. 打开「我的 → 使用说明书」搜索功能名。要收到真实回复，进入「我的 → 模型与联网」添加供应商，核对服务地址、协议、密钥和模型，点「设为当前默认」。备用模型也可能收到本轮内容，服务可能计费。
+4. 打开「我的 → 使用说明书」搜索功能名，也能直接搜「每轮附言怎么使用」「如何开启跨会话记忆」或「怎么接入 MCP（模型上下文协议）」。要收到真实回复，进入「我的 → 模型与联网」添加供应商，核对服务地址、协议、密钥和模型，点「设为当前默认」。备用模型也可能收到本轮内容，服务可能计费。
 
 ### 附言和记忆有什么区别
 

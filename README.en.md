@@ -1,6 +1,6 @@
 # Novex Mobile
 
-[中文说明](README.md) · [Download 0.3.50](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.50)
+[中文说明](README.md) · [Download 0.3.51](https://github.com/ccbili30-collab/novex-mobile/releases/tag/v0.3.51)
 
 Create characters, build a world, design illustrated pages and play through a story. The mobile app runs on Android or in a browser on your own computer. The separate card lab supports mock conversations without a model account.
 
@@ -8,10 +8,10 @@ Create characters, build a world, design illustrated pages and play through a st
 
 | Download | Contents |
 | --- | --- |
-| [Local edition](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/Novex-local-0.3.50.zip) | Prebuilt mobile web app, card lab, MCP tools, tests and source |
-| [Standalone lab](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/Novex-card-lab-0.3.50.zip) | Prebuilt browser lab with tools and templates |
-| [Card MCP](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/novex-card-mcp-0.3.50.zip) | Standalone Model Context Protocol server, templates, documentation and tests |
-| [Harbour sample](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.50/harbour.novex.zip) | A card to import as-is. Keep this one zipped. |
+| [Local edition](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-local-0.3.51.zip) | Prebuilt mobile web app, card lab, MCP tools, tests and source |
+| [Standalone lab](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/Novex-card-lab-0.3.51.zip) | Prebuilt browser lab with tools and templates |
+| [Card MCP](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/novex-card-mcp-0.3.51.zip) | Standalone Model Context Protocol server, templates, documentation and tests |
+| [Harbour sample](https://github.com/ccbili30-collab/novex-mobile/releases/download/v0.3.51/harbour.novex.zip) | A card to import as-is. Keep this one zipped. |
 
 Install [Node.js 24](https://nodejs.org/), extract the local edition or lab, and run `node start.mjs` inside the extracted folder. On Windows or macOS you can also open `Start.cmd` or `Start.command`. The prebuilt editions require no dependency install.
 

@@ -1,6 +1,6 @@
 {
   "name": "novex-card-mcp",
-  "version": "0.3.50",
+  "version": "0.3.51",
   "description": "Zero-dependency stdio MCP server for initializing, validating, packaging, and previewing Novex interactive frontend cards (single-HTML & multi-file .novex.zip).",
   "license": "Apache-2.0",
   "type": "module",

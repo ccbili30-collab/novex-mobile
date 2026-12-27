@@ -38,7 +38,7 @@ export function UserManualView({ copy, locale }: { copy: LocaleCopy; locale: Loc
           <button
             key={ch.id}
             type="button"
-            className={`nv-manual-toc-pill${activeId === ch.id ? ' is-on' : ''}`}
+            className={`nv-manual-toc-pill${(activeId || chapters[0]?.id) === ch.id ? ' is-on' : ''}`}
             onClick={() => jumpTo(ch.id)}
           >
             {ch.shortTitle}
